@@ -10,9 +10,9 @@
 namespace {
 	// factor of window width
 	constexpr f32 RADIUS = 30.0f;
-	constexpr f32 GRAVITY = 3.0f;
-	constexpr f32 TERMINAL = 3.5f;
-	constexpr f32 BOUNCE = 4.0f;
+	constexpr f32 GRAVITY = 2.5f;
+	constexpr f32 TERMINAL = 3.0f;
+	constexpr f32 BOUNCE = 3.0f;
 }
 
 Ball::Ball() {
@@ -70,14 +70,6 @@ bool Ball::tick(f32 dt, const Crusher &crusher) {
 
 void Ball::draw() const {
 	DrawCircleV(m_center, RADIUS, RED);
-
-	Rectangle ball_rect = {
-		m_center.x - RADIUS,
-		m_center.y - RADIUS,
-		RADIUS*2.0f,
-		RADIUS*2.0f,
-	};
-	DrawRectangleLinesEx(ball_rect, 2.0f, WHITE);
 }
 
 

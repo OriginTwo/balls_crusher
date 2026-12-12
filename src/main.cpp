@@ -5,6 +5,7 @@
 #include "define.h"
 #include "random.h"
 #include "global.h"
+#include "input.h"
 #include "crusher.h"
 #include "ball.h"
 
@@ -52,6 +53,8 @@ int main() {
 		}
 
 		f32 dt = GetFrameTime();
+
+		Input::tick();
 
 		crusher.tick(dt);
 		ball_man.tick(dt);

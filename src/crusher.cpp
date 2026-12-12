@@ -4,23 +4,22 @@
 #include "define.h"
 #include "global.h"
 #include "easing.h"
+#include "input.h"
 #include "crusher.h"
 
 namespace {
-	constexpr f32 WIDTH = 60.0f;
-	constexpr f32 HEIGHT = 90.0f;
-	constexpr f32 SPEED = 6.0f;  // takes '1/SPEED' second to close/open
+	constexpr f32 WIDTH = 90.0f;
+	constexpr f32 HEIGHT = 110.0f;
+	constexpr f32 SPEED = 7.5f;  // takes '1/SPEED' second to close/open
 	constexpr f32 CLOSED_DURATION = 0.15f;
 }
 
 void Crusher::tick(f32 dt) {
 	if (
-		IsKeyPressed(KEY_SPACE) && (
-			m_state == Crusher::State::Idle ||
-			(m_state == Crusher::State::Openning && m_crush_ratio < 0.7f)
-		)
+		m_state == Crusher::State::Idle ||
+		(m_state == Crusher::State::Openning && m_crush_ratio < 0.6f)
 	) {
-		m_state = Crusher::State::Closing;
+		if (Input::consume()) m_state = Crusher::State::Closing;
 	}
 
 	switch (m_state) {

@@ -6,6 +6,8 @@
 
 class Random {
 public:
+	Random() = delete;
+
 	static void init() {
 		std::random_device rd;
 		std::seed_seq seed{rd(), rd(), rd(), rd(), rd(), rd(), rd(), rd()};
@@ -13,7 +15,7 @@ public:
 	}
 
 	static f32 rand_float() {
-		return f32(s_dist(s_rng))/f32(std::numeric_limits<u32>::max());
+		return s_dist(s_rng);
 	}
 
 	static f32 rand_float(f32 min, f32 max) {
@@ -22,5 +24,5 @@ public:
 
 private:
 	inline static std::mt19937 s_rng;
-	inline static std::uniform_int_distribution<std::mt19937::result_type> s_dist;
+	inline static std::uniform_real_distribution<f32> s_dist{0.0f, 1.0f};
 };
