@@ -4,7 +4,7 @@
 
 #include <raymath.h>
 
-#include "core/define.h"
+#include "../core/define.h"
 #include "crusher.h"
 
 class Ball {

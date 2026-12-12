@@ -3,9 +3,8 @@
 #include <raylib.h>
 
 #include "core/core.h"
+#include "scene_game/scene.h"
 #include "global.h"
-#include "crusher.h"
-#include "ball.h"
 
 int main() {
 	constexpr i32 WIN_WIDTHS[]  = {300, 400, 500, 600, 700};
@@ -23,14 +22,11 @@ int main() {
 	Random::init();
 	Asset::load();
 
-	Crusher crusher;
-	Ball_Manager ball_man(crusher);
-
 	Global.world_w = f32(WIN_WIDTHS[DEFAULT_WIN_SIZE]);
 	Global.world_h = f32(WIN_HEIGHTS[DEFAULT_WIN_SIZE]);
 
-	Camera2D cam{};
-	cam.zoom = 1.0f;
+	Scene *scene = new Scene_Game();
+	scene->enter();
 
 	while (!WindowShouldClose()) {
 		i32 prev_win_size = win_size;
@@ -49,27 +45,25 @@ int main() {
 			pos -= (new_size - old_size)/2.0f;
 			SetWindowPosition(i32(pos.x), i32(pos.y));
 
-			cam.zoom = new_size.x/f32(WIN_WIDTHS[DEFAULT_WIN_SIZE]);
+			scene->rescaled(new_size.x/f32(WIN_WIDTHS[DEFAULT_WIN_SIZE]));
 		}
 
 		f32 dt = GetFrameTime();
 
 		Input::tick();
-
-		crusher.tick(dt);
-		ball_man.tick(dt);
+		scene->tick(dt);
 
 		BeginDrawing();
 		ClearBackground(BLACK);
 
-		BeginMode2D(cam);
-		crusher.draw();
-		ball_man.draw();
-		EndMode2D();
+		scene->draw();
 
 		DrawFPS(0, 0);
 		EndDrawing();
 	}
+
+	scene->leave();
+	delete scene;
 
 	Asset::unload();
 

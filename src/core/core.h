@@ -5,3 +5,4 @@
 #include "random.h"
 #include "asset.h"
 #include "input.h"
+#include "scene.h"

@@ -1,8 +1,8 @@
 #include <raylib.h>
 #include <raymath.h>
 
-#include "core/core.h"
-#include "global.h"
+#include "../core/core.h"
+#include "../global.h"
 #include "crusher.h"
 #include "ball.h"
 
