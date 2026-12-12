@@ -6,6 +6,7 @@
 #include "random.h"
 #include "global.h"
 #include "input.h"
+#include "asset.h"
 #include "crusher.h"
 #include "ball.h"
 
@@ -20,8 +21,10 @@ int main() {
 	SetTraceLogLevel(LOG_NONE);
 	SetConfigFlags(FLAG_VSYNC_HINT);
 	InitWindow(WIN_WIDTHS[win_size], WIN_HEIGHTS[win_size], "Ball Crusher");
+	InitAudioDevice();
 
 	Random::init();
+	Asset::load();
 
 	Crusher crusher;
 	Ball_Manager ball_man(crusher);
@@ -71,5 +74,8 @@ int main() {
 		EndDrawing();
 	}
 
+	Asset::unload();
+
+	CloseAudioDevice();
 	CloseWindow();
 }
