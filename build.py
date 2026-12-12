@@ -13,7 +13,11 @@ if not os.path.exists(BIN_DIR) or not os.path.isdir(BIN_DIR):
 	os.mkdir(BIN_DIR)
 
 for file in os.listdir(SRC_DIR):
-	SRC.append(str(pathlib.Path(SRC_DIR).joinpath(file)))
+	src_path = pathlib.Path(SRC_DIR).joinpath(file)
+	if src_path.suffix != ".cpp":
+		continue
+
+	SRC.append(str(src_path))
 	OBJ.append(str(pathlib.Path(BIN_DIR).joinpath(file).with_suffix(".o")))
 
 def build():
