@@ -5,6 +5,7 @@
 #include "global.h"
 #include "easing.h"
 #include "input.h"
+#include "asset.h"
 #include "crusher.h"
 
 namespace {
@@ -31,6 +32,7 @@ void Crusher::tick(f32 dt) {
 			m_state = Crusher::State::Closed;
 			m_crush_ratio = 1.0f;
 			m_closed_timer = 0.0f;
+			PlaySound(Asset::get_sound(Sound_ID::Crusher_Impact));
 		}
 	} break;
 
@@ -54,8 +56,8 @@ void Crusher::tick(f32 dt) {
 void Crusher::draw() const {
 	Rectangle left, right;
 	get_rects(left, right);
-	DrawRectangleRec(left, MAGENTA);
-	DrawRectangleRec(right, MAROON);
+	DrawRectangleRec(left, {200, 200, 200, 255});
+	DrawRectangleRec(right, {200, 200, 200, 255});
 }
 
 void Crusher::get_rects(Rectangle &left, Rectangle &right) const {
