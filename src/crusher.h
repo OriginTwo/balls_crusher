@@ -1,18 +1,16 @@
 #pragma once
 
+#include <raymath.h>
+
 #include "define.h"
 
 class Crusher {
 public:
 	void tick(f32 dt);
-	void draw();
+	void draw() const;
+	void get_rects_ratio(Rectangle &left, Rectangle &right) const;
 
 private:
-	static constexpr i32 s_XPAD = 10;
-	static constexpr f32 s_WIDTH = 0.12f;
-	static constexpr f32 s_HEIGHT = 0.11f;
-	static constexpr f32 s_CLOSED_DURATION = 0.15f;
-
 	enum class State {
 		Idle,
 		Closing,
