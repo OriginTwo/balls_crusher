@@ -9,15 +9,15 @@
 
 namespace {
 	// factor of window width
-	constexpr f32 RADIUS = 0.06f;
-	constexpr f32 GRAVITY = 0.002f;
-	constexpr f32 TERMINAL = 0.004f;
-	constexpr f32 BOUNCE = 0.003f;
+	constexpr f32 RADIUS = 30.0f;
+	constexpr f32 GRAVITY = 3.0f;
+	constexpr f32 TERMINAL = 3.5f;
+	constexpr f32 BOUNCE = 4.0f;
 }
 
 Ball::Ball() {
-	m_center.x = 0.5f + Random::rand_float(-1.0f/6.0f, 1.0f/6.0f);
-	m_center.y = -0.1f;
+	m_center.x = (0.5f + Random::rand_float(-1.0f/6.0f, 1.0f/6.0f))*Global.world_w;
+	m_center.y = -RADIUS*2.0f;
 }
 
 bool Ball::tick(f32 dt, const Crusher &crusher) {
@@ -26,22 +26,8 @@ bool Ball::tick(f32 dt, const Crusher &crusher) {
 
 	m_center.y += m_vel;
 
-	
-/* NOTE: CRUSHING LOGIC
-if bottom_y > threshold:
-	if collide_left || collide_right:
-		if center_y < threshold:
-			bounce_up()
-		else:
-			get_pushed_by_crusher()
-
-		if collide_left && collide_right:
-			crushed()
-*/
-
-
 	Rectangle crush_left, crush_right;
-	crusher.get_rects_ratio(crush_left, crush_right);
+	crusher.get_rects(crush_left, crush_right);
 
 	bool alive = true;
 
@@ -83,7 +69,7 @@ if bottom_y > threshold:
 }
 
 void Ball::draw() const {
-	DrawCircleV(m_center*Global.win_size, Global.win_size.x*RADIUS, RED);
+	DrawCircleV(m_center, RADIUS, RED);
 
 	Rectangle ball_rect = {
 		m_center.x - RADIUS,
@@ -91,10 +77,6 @@ void Ball::draw() const {
 		RADIUS*2.0f,
 		RADIUS*2.0f,
 	};
-	ball_rect.x *= Global.win_size.x;
-	ball_rect.y *= Global.win_size.y;
-	ball_rect.width *= Global.win_size.x;
-	ball_rect.height *= Global.win_size.x;
 	DrawRectangleLinesEx(ball_rect, 2.0f, WHITE);
 }
 

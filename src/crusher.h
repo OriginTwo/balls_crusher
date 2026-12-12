@@ -8,7 +8,7 @@ class Crusher {
 public:
 	void tick(f32 dt);
 	void draw() const;
-	void get_rects_ratio(Rectangle &left, Rectangle &right) const;
+	void get_rects(Rectangle &left, Rectangle &right) const;
 
 private:
 	enum class State {

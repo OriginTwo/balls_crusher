@@ -1,9 +1,10 @@
 #pragma once
 
-#include <raymath.h>
+#include "define.h"
 
 struct Global_State {
-	Vector2 win_size;
+	f32 world_w;
+	f32 world_h;
 };
 
 extern Global_State Global;

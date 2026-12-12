@@ -7,8 +7,8 @@
 #include "crusher.h"
 
 namespace {
-	constexpr f32 WIDTH = 0.12f;
-	constexpr f32 HEIGHT = 0.12f;
+	constexpr f32 WIDTH = 60.0f;
+	constexpr f32 HEIGHT = 90.0f;
 	constexpr f32 SPEED = 6.0f;  // takes '1/SPEED' second to close/open
 	constexpr f32 CLOSED_DURATION = 0.15f;
 }
@@ -17,7 +17,7 @@ void Crusher::tick(f32 dt) {
 	if (
 		IsKeyPressed(KEY_SPACE) && (
 			m_state == Crusher::State::Idle ||
-			(m_state == Crusher::State::Openning && m_crush_ratio < 0.5f)
+			(m_state == Crusher::State::Openning && m_crush_ratio < 0.7f)
 		)
 	) {
 		m_state = Crusher::State::Closing;
@@ -54,23 +54,15 @@ void Crusher::tick(f32 dt) {
 
 void Crusher::draw() const {
 	Rectangle left, right;
-	get_rects_ratio(left, right);
-	left.x *= Global.win_size.x;
-	left.y *= Global.win_size.y;
-	left.width *= Global.win_size.x;
-	left.height *= Global.win_size.y;
-	right.x *= Global.win_size.x;
-	right.y *= Global.win_size.y;
-	right.width *= Global.win_size.x;
-	right.height *= Global.win_size.y;
+	get_rects(left, right);
 	DrawRectangleRec(left, MAGENTA);
 	DrawRectangleRec(right, MAROON);
 }
 
-void Crusher::get_rects_ratio(Rectangle &left, Rectangle &right) const {
-	f32 width = Lerp(WIDTH, 0.5f, Ease::cubic_in(m_crush_ratio));
-	f32 y = 0.75f - HEIGHT/2.0f;
+void Crusher::get_rects(Rectangle &left, Rectangle &right) const {
+	f32 width = Lerp(WIDTH, Global.world_w/2.0f, Ease::cubic_in(m_crush_ratio));
+	f32 y = Global.world_h*0.75f - HEIGHT/2.0f;
 
 	left = {0.0f, y, width, HEIGHT};
-	right = {1.0f - width, y, width, HEIGHT};
+	right = {Global.world_w - width, y, width, HEIGHT};
 }
