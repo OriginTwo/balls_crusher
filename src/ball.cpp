@@ -4,6 +4,7 @@
 #include "define.h"
 #include "global.h"
 #include "random.h"
+#include "asset.h"
 #include "crusher.h"
 #include "ball.h"
 
@@ -13,10 +14,11 @@ namespace {
 	constexpr f32 GRAVITY = 2.5f;
 	constexpr f32 TERMINAL = 3.0f;
 	constexpr f32 BOUNCE = 3.0f;
+	constexpr f32 X_RANGE = 1.0f/4.5f;
 }
 
 Ball::Ball() {
-	m_center.x = (0.5f + Random::rand_float(-1.0f/6.0f, 1.0f/6.0f))*Global.world_w;
+	m_center.x = (0.5f + Random::rand_float(-X_RANGE, X_RANGE))*Global.world_w;
 	m_center.y = -RADIUS*2.0f;
 }
 
@@ -93,6 +95,8 @@ void Ball_Manager::tick(f32 dt) {
 			m_balls[i] = m_balls.back();
 			m_balls.pop_back();
 			i--;
+
+			PlaySound(Asset::get_sound(Sound_ID::Ball_Crushed_2));
 		}
 	}
 }
