@@ -1,11 +1,8 @@
 #include <raylib.h>
 #include <raymath.h>
 
-#include "define.h"
+#include "core/core.h"
 #include "global.h"
-#include "easing.h"
-#include "input.h"
-#include "asset.h"
 #include "crusher.h"
 
 namespace {

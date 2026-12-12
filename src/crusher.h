@@ -2,7 +2,7 @@
 
 #include <raymath.h>
 
-#include "define.h"
+#include "core/define.h"
 
 class Crusher {
 public:

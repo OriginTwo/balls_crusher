@@ -1,10 +1,8 @@
 #include <raylib.h>
 #include <raymath.h>
 
-#include "define.h"
+#include "core/core.h"
 #include "global.h"
-#include "random.h"
-#include "asset.h"
 #include "crusher.h"
 #include "ball.h"
 

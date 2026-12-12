@@ -1,0 +1,7 @@
+#pragma once
+
+#include "define.h"
+#include "easing.h"
+#include "random.h"
+#include "asset.h"
+#include "input.h"

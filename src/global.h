@@ -1,6 +1,6 @@
 #pragma once
 
-#include "define.h"
+#include "core/define.h"
 
 struct Global_State {
 	f32 world_w;

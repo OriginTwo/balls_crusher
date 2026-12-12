@@ -5,7 +5,7 @@ import subprocess
 
 BIN_DIR = "build"
 OBJ_DIR = "build/obj"
-SRC_DIR = "src"
+SRC_DIRS = ["src/core", "src"]
 EXE = str(pathlib.Path(BIN_DIR).joinpath("game.exe"))
 SRC = []
 OBJ = []
@@ -15,13 +15,14 @@ if not os.path.exists(BIN_DIR) or not os.path.isdir(BIN_DIR):
 if not os.path.exists(OBJ_DIR) or not os.path.isdir(OBJ_DIR):
 	os.mkdir(OBJ_DIR)
 
-for file in os.listdir(SRC_DIR):
-	src_path = pathlib.Path(SRC_DIR).joinpath(file)
-	if src_path.suffix != ".cpp":
-		continue
+for src_dir in SRC_DIRS:
+	for file in os.listdir(src_dir):
+		src_path = pathlib.Path(src_dir).joinpath(file)
+		if src_path.suffix != ".cpp":
+			continue
 
-	SRC.append(str(src_path))
-	OBJ.append(str(pathlib.Path(OBJ_DIR).joinpath(file).with_suffix(".o")))
+		SRC.append(str(src_path))
+		OBJ.append(str(pathlib.Path(OBJ_DIR).joinpath(file).with_suffix(".o")))
 
 def build():
 	CONFIG = "debug"
@@ -79,7 +80,9 @@ def clean():
 		path = pathlib.Path(BIN_DIR).joinpath(file)
 		if path.suffix in [".o", ".exe", ".pdb"]:
 			os.remove(str(path))
-	os.rmdir(OBJ_DIR)
+
+	for file in os.listdir(OBJ_DIR):
+		os.remove(str(pathlib.Path(OBJ_DIR).joinpath(file)))
 
 ACTIONS = {
 	"build": build,

@@ -2,11 +2,8 @@
 
 #include <raylib.h>
 
-#include "define.h"
-#include "random.h"
+#include "core/core.h"
 #include "global.h"
-#include "input.h"
-#include "asset.h"
 #include "crusher.h"
 #include "ball.h"
 
