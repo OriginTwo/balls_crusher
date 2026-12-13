@@ -3,6 +3,7 @@
 #include "../core/core.h"
 #include "../global.h"
 #include "scene_menu.h"
+
 #include "../scene_game/scene_game.h"
 
 namespace {
@@ -62,20 +63,24 @@ void Scene_Menu::draw() {
 
 void Scene_Menu::state_menu_tick(f32 dt) {
 	if (IsKeyPressed(KEY_UP) && m_menu_index > 0) {
+		Audio::play_sound(Sound_ID::Ui_Selected);
 		m_menu_index--;
 	}
 	if (IsKeyPressed(KEY_DOWN) && m_menu_index < NUM_MENUS - 1) {
+		Audio::play_sound(Sound_ID::Ui_Selected);
 		m_menu_index++;
 	}
 
 	if (IsKeyPressed(KEY_SPACE)) {
 		switch (m_menu_index) {
 		case MENU_NEW_GAME: {
+			Audio::play_sound(Sound_ID::Ui_Accepted);
 			delete Global.scene;
 			Global.scene = new Scene_Game();
 		} break;
 
 		case MENU_OPTIONS: {
+			Audio::play_sound(Sound_ID::Ui_Accepted);
 			m_state = State::Options;
 		} break;
 
@@ -142,13 +147,16 @@ void Scene_Menu::state_menu_draw() {
 
 void Scene_Menu::state_options_tick(f32 dt) {
 	if (IsKeyPressed(KEY_ESCAPE)) {
+		Audio::play_sound(Sound_ID::Ui_Accepted);
 		m_state = State::Menu;
 	}
 
 	if (IsKeyPressed(KEY_UP) && m_option_index > 0) {
+		Audio::play_sound(Sound_ID::Ui_Selected);
 		m_option_index--;
 	}
 	if (IsKeyPressed(KEY_DOWN) && m_option_index < NUM_OPTIONS - 1) {
+		Audio::play_sound(Sound_ID::Ui_Selected);
 		m_option_index++;
 	}
 
@@ -178,6 +186,9 @@ void Scene_Menu::state_options_tick(f32 dt) {
 
 	case OPTION_DELETE_SAVE: {
 		if (IsKeyDown(KEY_SPACE) && m_delete_save_cooldown == 0.0f) {
+			if (IsKeyPressed(KEY_SPACE)) {
+				Audio::play_sound(Sound_ID::Ui_Accepted);
+			}
 			m_delete_save_timer += dt;
 		} else {
 			m_delete_save_timer -= dt*DELETE_SAVE_DECAY;

@@ -6,9 +6,9 @@
 namespace {
 	#include "generated_asset_data.h"
 
-	Sound load_sound_impl(const char *data, int size) {
+	std::pair<Sound, f32> load_sound_impl(const char *data, int size) {
 		Wave wave = LoadWaveFromMemory(".ogg", (const u8 *)data, size);
-		return LoadSoundFromWave(wave);
+		return {LoadSoundFromWave(wave), 1.0f};
 	}
 
 	Font load_font_impl(const char *data, int size) {
@@ -24,18 +24,33 @@ namespace {
 				type##_##id_name##_size\
 			);\
 		} while (0)
+
+	#define set_sound_volume(name, vol) do {\
+			s_sounds[std::size_t(Sound_ID::name)].second = vol;\
+		} while (0)
 }
 
 void Asset::load() {
 	// texture
 
 	// sound
+	load_asset(sound, Sound, Ui_Selected);
+	load_asset(sound, Sound, Ui_Accepted);
+	load_asset(sound, Sound, Save_Deleted);
 	load_asset(sound, Sound, Ball_Crushed_1);
 	load_asset(sound, Sound, Ball_Crushed_2);
 	load_asset(sound, Sound, Ball_Crushed_3);
 	load_asset(sound, Sound, Ball_Crushed_4);
 	load_asset(sound, Sound, Crusher_Impact);
-	load_asset(sound, Sound, Save_Deleted);
+
+	set_sound_volume(Ui_Selected, 0.60f);
+	set_sound_volume(Ui_Accepted, 1.20f);
+	set_sound_volume(Save_Deleted, 0.30f);
+	set_sound_volume(Ball_Crushed_1, 0.20f);
+	set_sound_volume(Ball_Crushed_2, 0.20f);
+	set_sound_volume(Ball_Crushed_3, 0.20f);
+	set_sound_volume(Ball_Crushed_4, 0.20f);
+	set_sound_volume(Crusher_Impact, 0.20f);
 
 	// music
 
@@ -49,7 +64,7 @@ void Asset::unload() {
 		UnloadTexture(tex);
 	}
 
-	for (Sound &sound : s_sounds) {
+	for (auto &[sound, volume] : s_sounds) {
 		UnloadSound(sound);
 	}
 
@@ -66,7 +81,7 @@ Texture Asset::get_texture(Texture_ID id) {
 	return s_textures[std::size_t(id)];
 }
 
-Sound Asset::get_sound(Sound_ID id) {
+std::pair<Sound, f32> Asset::get_sound(Sound_ID id) {
 	return s_sounds[std::size_t(id)];
 }
 

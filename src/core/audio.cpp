@@ -26,9 +26,9 @@ void Audio::tick() {
 }
 
 void Audio::play_sound(Sound_ID id) {
-	Sound source = Asset::get_sound(id);
+	auto [source, base_volume] = Asset::get_sound(id);
 	Sound instance = LoadSoundAlias(source);
-	SetSoundVolume(instance, f32(s_effects_volume)/100.0f);
+	SetSoundVolume(instance, f32(s_effects_volume)/100.0f*base_volume);
 	PlaySound(instance);
 	s_sounds.push_back(instance);
 }
