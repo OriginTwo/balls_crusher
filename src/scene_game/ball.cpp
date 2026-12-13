@@ -13,6 +13,7 @@ namespace {
 	constexpr f32 TERMINAL = 3.0f;
 	constexpr f32 BOUNCE = 3.0f;
 	constexpr f32 X_RANGE = 1.0f/4.5f;
+	constexpr f32 STRETCH_AMOUNT = 0.2f;
 }
 
 Ball::Ball() {
@@ -70,7 +71,10 @@ Ball::State Ball::tick(f32 dt, const Crusher &crusher) {
 }
 
 void Ball::draw() const {
-	DrawCircleV(m_center, RADIUS, RED);
+	f32 stretch = m_vel/TERMINAL*STRETCH_AMOUNT;
+	f32 h_radius = RADIUS*(1.0f - stretch);
+	f32 v_radius = RADIUS*(1.0f + stretch);
+	DrawEllipseV(m_center, h_radius, v_radius, RED);
 }
 
 
