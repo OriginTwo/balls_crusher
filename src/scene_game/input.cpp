@@ -2,7 +2,7 @@
 
 #include <raylib.h>
 
-#include "define.h"
+#include "../core/define.h"
 #include "input.h"
 
 namespace {

@@ -2,7 +2,7 @@
 
 #include <array>
 
-#include "define.h"
+#include "../core/define.h"
 
 class Input {
 public:

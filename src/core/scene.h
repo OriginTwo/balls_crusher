@@ -9,5 +9,4 @@ public:
 
 	virtual void tick(f32 dt) {};
 	virtual void draw() {};
-	virtual void rescaled(f32 new_scale) {};
 };

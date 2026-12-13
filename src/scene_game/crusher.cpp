@@ -4,6 +4,7 @@
 #include "../core/core.h"
 #include "../global.h"
 #include "crusher.h"
+#include "input.h"
 
 namespace {
 	constexpr f32 WIDTH = 90.0f;
