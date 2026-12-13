@@ -20,7 +20,7 @@ Ball::Ball() {
 	m_center.y = -RADIUS*2.0f;
 }
 
-bool Ball::tick(f32 dt, const Crusher &crusher) {
+Ball::State Ball::tick(f32 dt, const Crusher &crusher) {
 	m_vel += GRAVITY*dt;
 	if (m_vel > TERMINAL) m_vel = TERMINAL;
 
@@ -29,9 +29,11 @@ bool Ball::tick(f32 dt, const Crusher &crusher) {
 	Rectangle crush_left, crush_right;
 	crusher.get_rects(crush_left, crush_right);
 
-	bool alive = true;
+	State result = State::Alive;
 
-	if (m_center.y + RADIUS > crush_left.y) {
+	if (m_center.y > crush_left.y + crush_left.height) {
+		result = State::Escaped;
+	} else if (m_center.y + RADIUS > crush_left.y) {
 		Rectangle ball_rect = {
 			m_center.x - RADIUS,
 			m_center.y - RADIUS,
@@ -45,8 +47,7 @@ bool Ball::tick(f32 dt, const Crusher &crusher) {
 		if (collide_left || collide_right) {
 			if (crush_left.y <= m_center.y && m_center.y <= crush_left.y + crush_left.height) {
 				if (collide_left && collide_right) {
-					// crushed
-					alive = false;
+					result = State::Crushed;
 				} else {
 					// pushed by crusher
 					if (collide_left) {
@@ -65,7 +66,7 @@ bool Ball::tick(f32 dt, const Crusher &crusher) {
 		}
 	}
 
-	return alive;
+	return result;
 }
 
 void Ball::draw() const {
@@ -80,15 +81,21 @@ namespace {
 	constexpr f32 SPAWN_TIME = 1.5f;
 }
 
-void Ball_Manager::tick(f32 dt) {
+bool Ball_Manager::tick(f32 dt) {
 	m_spawn_timer -= dt;
 	if (m_spawn_timer <= 0.0f) {
 		m_spawn_timer = SPAWN_TIME;
 		m_balls.push_back(Ball());
 	}
 
+	bool any_escaped = false;
+
 	for (size_t i = 0; i < m_balls.size(); i++) {
-		if (!m_balls[i].tick(dt, m_crusher)) {
+		Ball::State state = m_balls[i].tick(dt, m_crusher);
+		switch (state) {
+		case Ball::State::Alive: break;
+
+		case Ball::State::Crushed: {
 			// unordered remove
 			m_balls[i] = m_balls.back();
 			m_balls.pop_back();
@@ -98,8 +105,13 @@ void Ball_Manager::tick(f32 dt) {
 			Audio::play_sound(Sound_ID(i32(Sound_ID::Ball_Crushed_1) + index));
 
 			Global.score++;
+		} break;
+
+		case Ball::State::Escaped: any_escaped = true; break;
 		}
 	}
+
+	return any_escaped;
 }
 
 void Ball_Manager::draw() {

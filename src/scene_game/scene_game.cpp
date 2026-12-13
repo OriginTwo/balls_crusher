@@ -3,6 +3,8 @@
 #include "scene_game.h"
 #include "input.h"
 
+#include "../scene_menu/scene_menu.h"
+
 Scene_Game::Scene_Game() : m_ball_man(m_crusher) {
 	Global.score = 0;
 }
@@ -16,7 +18,10 @@ void Scene_Game::tick(f32 dt) {
 	u32 prev_score = Global.score;
 
 	m_crusher.tick(dt);
-	m_ball_man.tick(dt);
+	if (m_ball_man.tick(dt)) {
+		delete Global.scene;
+		Global.scene = new Scene_Menu();
+	}
 
 	m_score_text_anim_scale -= dt*5.0f;
 	if (Global.score != prev_score) m_score_text_anim_scale = 1.0f;
