@@ -7,12 +7,7 @@ Global_State Global;
 void Global_State::load_save() {
 	std::ifstream file(SAVE_FILE_PATH, std::ios::binary);
 	if (!file) {
-		Global.save.window_size_index = -1;
-		Global.save.master_volume = 100;
-		Global.save.effects_volume = 100;
-		Global.save.music_volume = 100;
-		Global.save.high_score = 0;
-		Global.save.last_score = 0;
+		Global.save = {};
 	} else {
 		file.read((char *)&Global.save.window_size_index, sizeof(Global.save.window_size_index));
 		file.read((char *)&Global.save.master_volume, sizeof(Global.save.master_volume));

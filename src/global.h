@@ -6,12 +6,12 @@
 constexpr const char *SAVE_FILE_PATH = "data.dat";
 
 struct Save_Data {
-	i32 window_size_index;
-	i32 master_volume;
-	i32 effects_volume;
-	i32 music_volume;
-	u32 high_score;
-	u32 last_score;
+	i32 window_size_index = -1;
+	i32 master_volume = 100;
+	i32 effects_volume = 100;
+	i32 music_volume = 100;
+	u32 high_score = 0;
+	u32 last_score = 0;
 };
 
 struct Global_State {
