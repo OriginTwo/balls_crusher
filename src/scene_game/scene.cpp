@@ -1,11 +1,11 @@
 #include "../core/core.h"
 #include "scene.h"
 
-void Scene_Game::enter() {
+Scene_Game::Scene_Game() : m_ball_man(m_crusher) {
 	m_cam.zoom = 1.0f;
 }
 
-void Scene_Game::leave() {
+Scene_Game::~Scene_Game() {
 }
 
 void Scene_Game::tick(f32 dt) {

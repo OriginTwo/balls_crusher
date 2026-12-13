@@ -4,11 +4,10 @@
 
 class Scene {
 public:
+	Scene() = default;
 	virtual ~Scene() = default;
 
-	virtual void enter() = 0;
-	virtual void leave() = 0;
-	virtual void tick(f32 dt) = 0;
-	virtual void draw() = 0;
-	virtual void rescaled(f32 new_scale) = 0;
+	virtual void tick(f32 dt) {};
+	virtual void draw() {};
+	virtual void rescaled(f32 new_scale) {};
 };

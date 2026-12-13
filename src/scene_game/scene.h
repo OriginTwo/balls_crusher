@@ -8,10 +8,9 @@
 
 class Scene_Game : public Scene {
 public:
-	Scene_Game() : m_ball_man(m_crusher) {}
+	Scene_Game();
+	~Scene_Game() override;
 
-	void enter() override;
-	void leave() override;
 	void tick(f32 dt) override;
 	void draw() override;
 	void rescaled(f32 new_scale) override;

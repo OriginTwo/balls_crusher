@@ -26,7 +26,6 @@ int main() {
 	Global.world_h = f32(WIN_HEIGHTS[DEFAULT_WIN_SIZE]);
 
 	Scene *scene = new Scene_Game();
-	scene->enter();
 
 	while (!WindowShouldClose()) {
 		i32 prev_win_size = win_size;
@@ -62,7 +61,6 @@ int main() {
 		EndDrawing();
 	}
 
-	scene->leave();
 	delete scene;
 
 	Asset::unload();
