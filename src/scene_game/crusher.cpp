@@ -30,7 +30,8 @@ void Crusher::tick(f32 dt) {
 			m_state = Crusher::State::Closed;
 			m_crush_ratio = 1.0f;
 			m_closed_timer = 0.0f;
-			PlaySound(Asset::get_sound(Sound_ID::Crusher_Impact));
+
+			Audio::play_sound(Sound_ID::Crusher_Impact);
 		}
 	} break;
 

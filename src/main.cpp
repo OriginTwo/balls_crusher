@@ -19,6 +19,7 @@ int main() {
 
 	Random::init();
 	Asset::load();
+	Audio::init();
 
 	Global.world_w = f32(Window::WIDTHS[win_size]);
 	Global.world_h = f32(Window::HEIGHTS[win_size]);
@@ -30,6 +31,7 @@ int main() {
 
 		f32 dt = GetFrameTime();
 		Global.scene->tick(dt);
+		Audio::tick();
 
 		BeginDrawing();
 		ClearBackground(BLACK);
@@ -44,6 +46,7 @@ int main() {
 
 	delete Global.scene;
 
+	Audio::deinit();
 	Asset::unload();
 
 	CloseAudioDevice();

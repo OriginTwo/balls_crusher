@@ -162,12 +162,18 @@ void Scene_Menu::state_options_tick(f32 dt) {
 	} break;
 
 	case OPTION_AUDIO_MASTER: {
+		if (IsKeyPressed(KEY_LEFT)) Audio::decrease_master_volume();
+		if (IsKeyPressed(KEY_RIGHT)) Audio::increase_master_volume();
 	} break;
 
 	case OPTION_AUDIO_EFFECTS: {
+		if (IsKeyPressed(KEY_LEFT)) Audio::decrease_effects_volume();
+		if (IsKeyPressed(KEY_RIGHT)) Audio::increase_effects_volume();
 	} break;
 
 	case OPTION_AUDIO_MUSIC: {
+		if (IsKeyPressed(KEY_LEFT)) Audio::decrease_music_volume();
+		if (IsKeyPressed(KEY_RIGHT)) Audio::increase_music_volume();
 	} break;
 
 	case OPTION_DELETE_SAVE: {
@@ -184,7 +190,7 @@ void Scene_Menu::state_options_tick(f32 dt) {
 			m_delete_save_cooldown = DELETE_SAVE_COOLDOWN;
 
 			// TODO: actually delete the save file
-			PlaySound(Asset::get_sound(Sound_ID::Save_Deleted));
+			Audio::play_sound(Sound_ID::Save_Deleted);
 		}
 	} break;
 	}
@@ -241,7 +247,7 @@ void Scene_Menu::state_options_draw() {
 
 	Draw::text_right(
 		Font_ID::Averia_Sans_Libre_Regular,
-		"< 100 >",
+		TextFormat("< %d >", Audio::get_master_volume()),
 		{right_x, y + OPTION_FONT_SIZE*(3.2f)},
 		OPTION_FONT_SIZE,
 		RAYWHITE
@@ -257,7 +263,7 @@ void Scene_Menu::state_options_draw() {
 
 	Draw::text_right(
 		Font_ID::Averia_Sans_Libre_Regular,
-		"< 100 >",
+		TextFormat("< %d >", Audio::get_effects_volume()),
 		{right_x, y + OPTION_FONT_SIZE*(4.2f)},
 		OPTION_FONT_SIZE,
 		RAYWHITE
@@ -273,7 +279,7 @@ void Scene_Menu::state_options_draw() {
 
 	Draw::text_right(
 		Font_ID::Averia_Sans_Libre_Regular,
-		"< 100 >",
+		TextFormat("< %d >", Audio::get_music_volume()),
 		{right_x, y + OPTION_FONT_SIZE*(5.2f)},
 		OPTION_FONT_SIZE,
 		RAYWHITE

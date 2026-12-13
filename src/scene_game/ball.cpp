@@ -95,7 +95,7 @@ void Ball_Manager::tick(f32 dt) {
 			i--;
 
 			i32 index = Random::rand_int(0, 4);
-			PlaySound(Asset::get_sound(Sound_ID(i32(Sound_ID::Ball_Crushed_1) + index)));
+			Audio::play_sound(Sound_ID(i32(Sound_ID::Ball_Crushed_1) + index));
 
 			Global.score++;
 		}
