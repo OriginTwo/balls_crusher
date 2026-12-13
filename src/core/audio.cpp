@@ -5,7 +5,11 @@
 #include "audio.h"
 #include "asset.h"
 
-void Audio::init() {
+void Audio::init(i32 master, i32 effects, i32 music) {
+	s_master_volume = master;
+	s_effects_volume = effects;
+	s_music_volume = music;
+
 	SetMasterVolume(f32(s_master_volume)/100.0f);
 }
 
@@ -33,51 +37,26 @@ void Audio::play_sound(Sound_ID id) {
 	s_sounds.push_back(instance);
 }
 
-bool Audio::increase_master_volume() {
-	if (s_master_volume < 100) {
-		s_master_volume += 5;
+bool Audio::set_master_volume(i32 new_volume) {
+	if (new_volume != s_master_volume && 0 <= new_volume && new_volume <= 100) {
+		s_master_volume = new_volume;
 		SetMasterVolume(f32(s_master_volume)/100.0f);
 		return true;
 	}
 	return false;
 }
 
-bool Audio::decrease_master_volume() {
-	if (s_master_volume > 0) {
-		s_master_volume -= 5;
-		SetMasterVolume(f32(s_master_volume)/100.0f);
+bool Audio::set_effects_volume(i32 new_volume) {
+	if (new_volume != s_effects_volume && 0 <= new_volume && new_volume <= 100) {
+		s_effects_volume = new_volume;
 		return true;
 	}
 	return false;
 }
 
-bool Audio::increase_effects_volume() {
-	if (s_effects_volume < 100) {
-		s_effects_volume += 5;
-		return true;
-	}
-	return false;
-}
-
-bool Audio::decrease_effects_volume() {
-	if (s_effects_volume > 0) {
-		s_effects_volume -= 5;
-		return true;
-	}
-	return false;
-}
-
-bool Audio::increase_music_volume() {
-	if (s_music_volume < 100) {
-		s_music_volume += 5;
-		return true;
-	}
-	return false;
-}
-
-bool Audio::decrease_music_volume() {
-	if (s_music_volume > 0) {
-		s_music_volume -= 5;
+bool Audio::set_music_volume(i32 new_volume) {
+	if (new_volume != s_music_volume && 0 <= new_volume && new_volume <= 100) {
+		s_music_volume = new_volume;
 		return true;
 	}
 	return false;

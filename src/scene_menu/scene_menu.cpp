@@ -1,3 +1,5 @@
+#include <filesystem>
+
 #include <raylib.h>
 
 #include "../core/core.h"
@@ -14,6 +16,7 @@ namespace {
 	constexpr f32 DELETE_SAVE_DURATION = 2.0f;
 	constexpr f32 DELETE_SAVE_COOLDOWN = 2.0f;
 
+	constexpr f32 SCORE_FONT_SIZE = 38.0f;
 	constexpr f32 MENU_FONT_SIZE = 58.0f;
 
 	constexpr const char *MENUS[] = {
@@ -93,23 +96,37 @@ void Scene_Menu::state_menu_tick(f32 dt) {
 
 void Scene_Menu::state_menu_draw() {
 	f32 x = Global.world_w*0.5f;
-	f32 y = Global.world_h*0.6f;
+	f32 y = Global.world_w*0.25f;
 
 	Draw::text_centered(
 		Font_ID::Averia_Sans_Libre_Bold,
-		"BALL",
-		{x, Global.world_h*0.25f},
-		150.0f,
-		COL_YELLOW
-	);
-	Draw::text_centered(
-		Font_ID::Averia_Sans_Libre_Bold,
-		"CRUSHER",
-		{x, Global.world_h*0.25f + 90.0f},
-		80.0f,
-		COL_RED
+		"BALL", {x, y}, 150.0f, COL_YELLOW
 	);
 
+	y += 90.0f;
+
+	Draw::text_centered(
+		Font_ID::Averia_Sans_Libre_Bold,
+		"CRUSHER", {x, y}, 80.0f, COL_RED
+	);
+
+	y += 55.0f;
+
+	Draw::text_centered(
+		Font_ID::Averia_Sans_Libre_Italic,
+		TextFormat("High score: %u", Global.save.high_score),
+		{x, y}, SCORE_FONT_SIZE, {200, 200, 200, 255}
+	);
+
+	y += SCORE_FONT_SIZE;
+
+	Draw::text_centered(
+		Font_ID::Averia_Sans_Libre_Italic,
+		TextFormat("Last score: %u", Global.save.last_score),
+		{x, y}, SCORE_FONT_SIZE, {200, 200, 200, 255}
+	);
+
+	y = Global.world_h*0.65f;
 	for (i32 i = 0; i < NUM_MENUS; i++) {
 		Draw::text_centered(
 			Font_ID::Averia_Sans_Libre_Regular,
@@ -148,6 +165,13 @@ void Scene_Menu::state_menu_draw() {
 void Scene_Menu::state_options_tick(f32 dt) {
 	if (IsKeyPressed(KEY_ESCAPE)) {
 		Audio::play_sound(Sound_ID::Ui_Accepted);
+
+		Global.save.window_size_index = Window::curr_index;
+		Global.save.master_volume = Audio::get_master_volume();
+		Global.save.effects_volume = Audio::get_effects_volume();
+		Global.save.music_volume = Audio::get_music_volume();
+		Global.write_save();
+
 		m_state = State::Menu;
 	}
 
@@ -165,23 +189,39 @@ void Scene_Menu::state_options_tick(f32 dt) {
 
 	switch (m_option_index) {
 	case OPTION_WINDOW_SIZE: {
-		if (IsKeyPressed(KEY_LEFT)) if (Window::decrease_size()) Audio::play_sound(Sound_ID::Ui_Selected);
-		if (IsKeyPressed(KEY_RIGHT)) if (Window::increase_size()) Audio::play_sound(Sound_ID::Ui_Selected);
+		i32 new_index = Window::curr_index;
+		if (IsKeyPressed(KEY_LEFT)) new_index--;
+		if (IsKeyPressed(KEY_RIGHT)) new_index++;
+		if (Window::set_size(new_index)) {
+			Audio::play_sound(Sound_ID::Ui_Selected);
+		}
 	} break;
 
 	case OPTION_AUDIO_MASTER: {
-		if (IsKeyPressed(KEY_LEFT)) if (Audio::decrease_master_volume()) Audio::play_sound(Sound_ID::Ui_Selected);
-		if (IsKeyPressed(KEY_RIGHT)) if (Audio::increase_master_volume()) Audio::play_sound(Sound_ID::Ui_Selected);
+		i32 new_volume = Audio::get_master_volume();
+		if (IsKeyPressed(KEY_LEFT)) new_volume -= 5;
+		if (IsKeyPressed(KEY_RIGHT)) new_volume += 5;
+		if (Audio::set_master_volume(new_volume)) {
+			Audio::play_sound(Sound_ID::Ui_Selected);
+		}
 	} break;
 
 	case OPTION_AUDIO_EFFECTS: {
-		if (IsKeyPressed(KEY_LEFT)) if (Audio::decrease_effects_volume()) Audio::play_sound(Sound_ID::Ui_Selected);
-		if (IsKeyPressed(KEY_RIGHT)) if (Audio::increase_effects_volume()) Audio::play_sound(Sound_ID::Ui_Selected);
+		i32 new_volume = Audio::get_effects_volume();
+		if (IsKeyPressed(KEY_LEFT)) new_volume -= 5;
+		if (IsKeyPressed(KEY_RIGHT)) new_volume += 5;
+		if (Audio::set_effects_volume(new_volume)) {
+			Audio::play_sound(Sound_ID::Ui_Selected);
+		}
 	} break;
 
 	case OPTION_AUDIO_MUSIC: {
-		if (IsKeyPressed(KEY_LEFT)) if (Audio::decrease_music_volume()) Audio::play_sound(Sound_ID::Ui_Selected);
-		if (IsKeyPressed(KEY_RIGHT)) if (Audio::increase_music_volume()) Audio::play_sound(Sound_ID::Ui_Selected);
+		i32 new_volume = Audio::get_music_volume();
+		if (IsKeyPressed(KEY_LEFT)) new_volume -= 5;
+		if (IsKeyPressed(KEY_RIGHT)) new_volume += 5;
+		if (Audio::set_music_volume(new_volume)) {
+			Audio::play_sound(Sound_ID::Ui_Selected);
+		}
 	} break;
 
 	case OPTION_DELETE_SAVE: {
@@ -200,7 +240,7 @@ void Scene_Menu::state_options_tick(f32 dt) {
 			m_delete_save_timer = DELETE_SAVE_DURATION;
 			m_delete_save_cooldown = DELETE_SAVE_COOLDOWN;
 
-			// TODO: actually delete the save file
+			std::filesystem::remove(SAVE_FILE_PATH);
 			Audio::play_sound(Sound_ID::Save_Deleted);
 		}
 	} break;

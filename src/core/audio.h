@@ -9,19 +9,16 @@
 
 class Audio {
 public:
-	static void init();
+	static void init(i32 master, i32 effects, i32 musics);
 	static void deinit();
 	static void tick();
 
 	static void play_sound(Sound_ID id);
 
 	// return true if volume changed
-	static bool increase_master_volume();
-	static bool decrease_master_volume();
-	static bool increase_effects_volume();
-	static bool decrease_effects_volume();
-	static bool increase_music_volume();
-	static bool decrease_music_volume();
+	static bool set_master_volume(i32 new_volume);
+	static bool set_effects_volume(i32 new_volume);
+	static bool set_music_volume(i32 new_volume);
 
 	inline static i32 get_master_volume() {return s_master_volume;}
 	inline static i32 get_effects_volume() {return s_effects_volume;}

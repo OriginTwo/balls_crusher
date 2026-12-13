@@ -56,6 +56,7 @@ void Asset::load() {
 
 	// font
 	load_asset(font, Font, Averia_Sans_Libre_Regular);
+	load_asset(font, Font, Averia_Sans_Libre_Italic);
 	load_asset(font, Font, Averia_Sans_Libre_Bold);
 }
 

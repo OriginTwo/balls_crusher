@@ -10,9 +10,11 @@ namespace Window {
 	constexpr i32 NUM_SIZES = sizeof(WIDTHS)/sizeof(WIDTHS[0]);
 	constexpr i32 DEFAULT_INDEX = 2;
 
+	extern i32 curr_index;
+
+	void set_initial_index(i32 index);
 	// return true if size changed
-	bool increase_size();
-	bool decrease_size();
+	bool set_size(i32 new_index);
 	void get_size(i32 &w, i32 &h);
 	Camera2D get_camera();
 }

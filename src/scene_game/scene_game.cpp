@@ -57,6 +57,10 @@ void Scene_Game::game_over_tick(f32 dt) {
 	if (m_ball_man.empty()) {
 		m_game_over_timer -= dt;
 		if (m_game_over_timer <= 0.0f) {
+			if (Global.score > Global.save.high_score) Global.save.high_score = Global.score;
+			Global.save.last_score = Global.score;
+			Global.write_save();
+
 			delete Global.scene;
 			Global.scene = new Scene_Menu();
 		}

@@ -8,21 +8,33 @@
 #include "global.h"
 
 int main() {
-	i32 win_size = Window::DEFAULT_INDEX;
+	Global.load_save();
+	Window::set_initial_index(
+		(Global.save.window_size_index == -1) ?
+		Window::DEFAULT_INDEX : Global.save.window_size_index
+	);
 
 	SetTraceLogLevel(LOG_NONE);
 	SetConfigFlags(FLAG_VSYNC_HINT);
-	InitWindow(Window::WIDTHS[win_size], Window::HEIGHTS[win_size], "Ball Crusher");
+	InitWindow(
+		Window::WIDTHS[Window::curr_index],
+		Window::HEIGHTS[Window::curr_index],
+		"Ball Crusher"
+	);
 	InitAudioDevice();
 
 	SetExitKey(KEY_NULL);
 
 	Random::init();
 	Asset::load();
-	Audio::init();
+	Audio::init(
+		Global.save.master_volume,
+		Global.save.effects_volume,
+		Global.save.music_volume
+	);
 
-	Global.world_w = f32(Window::WIDTHS[win_size]);
-	Global.world_h = f32(Window::HEIGHTS[win_size]);
+	Global.world_w = f32(Window::WIDTHS[Window::DEFAULT_INDEX]);
+	Global.world_h = f32(Window::HEIGHTS[Window::DEFAULT_INDEX]);
 
 	Global.scene = new Scene_Menu();
 
