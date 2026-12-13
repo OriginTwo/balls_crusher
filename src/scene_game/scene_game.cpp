@@ -40,6 +40,7 @@ void Scene_Game::normal_tick(f32 dt) {
 
 	m_crusher.tick(dt, m_input);
 	if (m_ball_man.tick(dt)) {
+		Audio::play_sound(Sound_ID::Game_Over);
 		m_game_over = true;
 		m_input.clear();
 		m_ball_man.game_over();

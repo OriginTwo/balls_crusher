@@ -42,6 +42,7 @@ void Asset::load() {
 	load_asset(sound, Sound, Ball_Crushed_3);
 	load_asset(sound, Sound, Ball_Crushed_4);
 	load_asset(sound, Sound, Crusher_Impact);
+	load_asset(sound, Sound, Game_Over);
 
 	set_sound_volume(Ui_Selected, 0.60f);
 	set_sound_volume(Ui_Accepted, 1.20f);
@@ -51,6 +52,7 @@ void Asset::load() {
 	set_sound_volume(Ball_Crushed_3, 0.20f);
 	set_sound_volume(Ball_Crushed_4, 0.20f);
 	set_sound_volume(Crusher_Impact, 0.20f);
+	set_sound_volume(Game_Over, 0.60f);
 
 	// music
 
