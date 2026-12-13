@@ -9,8 +9,9 @@ namespace {
 	constexpr Color COL_YELLOW = {224, 174, 92, 255};
 	constexpr Color COL_RED = {207, 62, 65, 255};
 
-	constexpr f32 DELETE_SAVE_DURATION = 2.0f;
 	constexpr f32 DELETE_SAVE_DECAY = 5.0f;
+	constexpr f32 DELETE_SAVE_DURATION = 2.0f;
+	constexpr f32 DELETE_SAVE_COOLDOWN = 2.0f;
 
 	constexpr f32 MENU_FONT_SIZE = 58.0f;
 
@@ -151,6 +152,9 @@ void Scene_Menu::state_options_tick(f32 dt) {
 		m_option_index++;
 	}
 
+	m_delete_save_cooldown -= dt;
+	if (m_delete_save_cooldown < 0.0f) m_delete_save_cooldown = 0.0f;
+
 	switch (m_option_index) {
 	case OPTION_WINDOW_SIZE: {
 		if (IsKeyPressed(KEY_LEFT)) Window::decrease_size();
@@ -167,7 +171,7 @@ void Scene_Menu::state_options_tick(f32 dt) {
 	} break;
 
 	case OPTION_DELETE_SAVE: {
-		if (IsKeyDown(KEY_SPACE)) {
+		if (IsKeyDown(KEY_SPACE) && m_delete_save_cooldown == 0.0f) {
 			m_delete_save_timer += dt;
 		} else {
 			m_delete_save_timer -= dt*DELETE_SAVE_DECAY;
@@ -177,6 +181,10 @@ void Scene_Menu::state_options_tick(f32 dt) {
 			m_delete_save_timer = 0.0f;
 		} else if (m_delete_save_timer > DELETE_SAVE_DURATION) {
 			m_delete_save_timer = DELETE_SAVE_DURATION;
+			m_delete_save_cooldown = DELETE_SAVE_COOLDOWN;
+
+			// TODO: actually delete the save file
+			PlaySound(Asset::get_sound(Sound_ID::Save_Deleted));
 		}
 	} break;
 	}

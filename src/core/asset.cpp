@@ -35,6 +35,7 @@ void Asset::load() {
 	load_asset(sound, Sound, Ball_Crushed_3);
 	load_asset(sound, Sound, Ball_Crushed_4);
 	load_asset(sound, Sound, Crusher_Impact);
+	load_asset(sound, Sound, Save_Deleted);
 
 	// music
 
