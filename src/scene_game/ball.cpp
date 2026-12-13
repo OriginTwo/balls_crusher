@@ -7,23 +7,21 @@
 #include "ball.h"
 
 namespace {
-	// factor of window width
 	constexpr f32 RADIUS = 30.0f;
 	constexpr f32 GRAVITY = 2.5f;
-	constexpr f32 TERMINAL = 3.0f;
 	constexpr f32 BOUNCE = 3.0f;
 	constexpr f32 X_RANGE = 1.0f/4.5f;
 	constexpr f32 STRETCH_AMOUNT = 0.2f;
 }
 
-Ball::Ball() {
+Ball::Ball(f32 terminal) : m_terminal(terminal) {
 	m_center.x = (0.5f + Random::rand_float(-X_RANGE, X_RANGE))*Global.world_w;
 	m_center.y = -RADIUS*2.0f;
 }
 
 Ball::State Ball::tick(f32 dt, const Crusher &crusher) {
 	m_vel += GRAVITY*dt;
-	if (m_vel > TERMINAL) m_vel = TERMINAL;
+	if (m_vel > m_terminal) m_vel = m_terminal;
 
 	m_center.y += m_vel;
 
@@ -32,7 +30,9 @@ Ball::State Ball::tick(f32 dt, const Crusher &crusher) {
 
 	State result = State::Alive;
 
-	if (m_center.y > crush_left.y + crush_left.height) {
+	if (m_center.y - RADIUS > Global.world_h) {
+		result = State::Fully_Escaped;
+	} else if (m_center.y > crush_left.y + crush_left.height) {
 		result = State::Escaped;
 	} else if (m_center.y + RADIUS > crush_left.y) {
 		Rectangle ball_rect = {
@@ -71,7 +71,7 @@ Ball::State Ball::tick(f32 dt, const Crusher &crusher) {
 }
 
 void Ball::draw() const {
-	f32 stretch = m_vel/TERMINAL*STRETCH_AMOUNT;
+	f32 stretch = m_vel/m_terminal*STRETCH_AMOUNT;
 	f32 h_radius = RADIUS*(1.0f - stretch);
 	f32 v_radius = RADIUS*(1.0f + stretch);
 	DrawEllipseV(m_center, h_radius, v_radius, RED);
@@ -82,15 +82,38 @@ void Ball::draw() const {
 // MANAGER
 ///////////////////////////////////////////////////////////
 namespace {
-	constexpr f32 SPAWN_TIME = 1.5f;
+	constexpr f32 MIN_SPAWN_RATE = 1.8f;
+	constexpr f32 MAX_SPAWN_RATE = 0.4f;
+	constexpr f32 MIN_TERMINAL = 2.8f;
+	constexpr f32 MAX_TERMINAL = 4.5f;
+	constexpr f32 TERMINAL_RANGE = 0.1f;
+	// 4 minutes
+	constexpr f32 TIME_UNTIL_MAX_DIFFICULTY = 240.0f;
+}
+
+void Ball_Manager::game_over() {
+	m_spawning = false;
+	for (Ball &ball : m_balls) {
+		ball.m_terminal *= 8.0f;
+	}
 }
 
 bool Ball_Manager::tick(f32 dt) {
+	m_elapsed_time += dt;
+
+	f32 t = Clamp(m_elapsed_time/TIME_UNTIL_MAX_DIFFICULTY, 0.0f, 1.0f);
+	f32 curve = std::powf(1.0f - t, 3.0f);
+
 	m_spawn_timer -= dt;
-	if (m_spawn_timer <= 0.0f) {
-		m_spawn_timer = SPAWN_TIME;
-		m_balls.push_back(Ball());
+	if (m_spawning && m_spawn_timer <= 0.0f) {
+		f32 spawn_rate = MAX_SPAWN_RATE + (MIN_SPAWN_RATE - MAX_SPAWN_RATE)*curve;
+		f32 terminal = MIN_TERMINAL + (MAX_TERMINAL - MIN_TERMINAL)*curve;
+		terminal += Random::rand_float(-TERMINAL_RANGE, TERMINAL_RANGE);
+		m_balls.push_back(Ball(terminal));
+
+		m_spawn_timer = spawn_rate;
 	}
+
 
 	bool any_escaped = false;
 
@@ -100,9 +123,7 @@ bool Ball_Manager::tick(f32 dt) {
 		case Ball::State::Alive: break;
 
 		case Ball::State::Crushed: {
-			// unordered remove
-			m_balls[i] = m_balls.back();
-			m_balls.pop_back();
+			remove_ball(i);
 			i--;
 
 			i32 index = Random::rand_int(0, 4);
@@ -112,6 +133,12 @@ bool Ball_Manager::tick(f32 dt) {
 		} break;
 
 		case Ball::State::Escaped: any_escaped = true; break;
+
+		case Ball::State::Fully_Escaped: {
+			any_escaped = true;
+			remove_ball(i);
+			i--;
+		} break;
 		}
 	}
 
@@ -122,4 +149,10 @@ void Ball_Manager::draw() {
 	for (const Ball &ball : m_balls) {
 		ball.draw();
 	}
+}
+
+void Ball_Manager::remove_ball(std::size_t index) {
+	// unordered remove
+	m_balls[index] = m_balls.back();
+	m_balls.pop_back();
 }

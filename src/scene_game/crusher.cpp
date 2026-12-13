@@ -13,12 +13,12 @@ namespace {
 	constexpr f32 CLOSED_DURATION = 0.15f;
 }
 
-void Crusher::tick(f32 dt) {
+void Crusher::tick(f32 dt, Buffered_Input &input) {
 	if (
 		m_state == Crusher::State::Idle ||
 		(m_state == Crusher::State::Openning && m_crush_ratio < 0.6f)
 	) {
-		if (Input::consume()) m_state = Crusher::State::Closing;
+		if (input.consume()) m_state = Crusher::State::Closing;
 	}
 
 	switch (m_state) {

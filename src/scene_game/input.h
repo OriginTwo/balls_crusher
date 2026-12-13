@@ -4,16 +4,15 @@
 
 #include "../core/define.h"
 
-class Input {
+class Buffered_Input {
 public:
-	Input() = delete;
-
-	static void tick();
-	static bool consume();
+	void tick();
+	bool consume();
+	void clear();
 
 private:
 	// timestamp
-	static std::array<f64, 32> s_buffer;
-	static i32 s_front;
-	static i32 s_size;
+	std::array<f64, 32> m_buffer;
+	i32 m_front = 0;
+	i32 m_size = 0;
 };

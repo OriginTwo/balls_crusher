@@ -13,19 +13,11 @@ Scene_Game::~Scene_Game() {
 }
 
 void Scene_Game::tick(f32 dt) {
-	Input::tick();
-
-	u32 prev_score = Global.score;
-
-	m_crusher.tick(dt);
-	if (m_ball_man.tick(dt)) {
-		delete Global.scene;
-		Global.scene = new Scene_Menu();
+	if (!m_game_over) {
+		normal_tick(dt);
+	} else {
+		game_over_tick(dt);
 	}
-
-	m_score_text_anim_scale -= dt*5.0f;
-	if (Global.score != prev_score) m_score_text_anim_scale = 1.0f;
-	if (m_score_text_anim_scale <= 0.0f) m_score_text_anim_scale = 0.0f;
 }
 
 void Scene_Game::draw() {
@@ -39,4 +31,34 @@ void Scene_Game::draw() {
 		64.0f + 64.0f*m_score_text_anim_scale,
 		RAYWHITE
 	);
+}
+
+void Scene_Game::normal_tick(f32 dt) {
+	m_input.tick();
+
+	u32 prev_score = Global.score;
+
+	m_crusher.tick(dt, m_input);
+	if (m_ball_man.tick(dt)) {
+		m_game_over = true;
+		m_input.clear();
+		m_ball_man.game_over();
+	}
+
+	m_score_text_anim_scale -= dt*5.0f;
+	if (Global.score != prev_score) m_score_text_anim_scale = 1.0f;
+	if (m_score_text_anim_scale <= 0.0f) m_score_text_anim_scale = 0.0f;
+}
+
+void Scene_Game::game_over_tick(f32 dt) {
+	m_crusher.tick(dt*2.0f, m_input);
+	m_ball_man.tick(dt*8.0f);
+
+	if (m_ball_man.empty()) {
+		m_game_over_timer -= dt;
+		if (m_game_over_timer <= 0.0f) {
+			delete Global.scene;
+			Global.scene = new Scene_Menu();
+		}
+	}
 }

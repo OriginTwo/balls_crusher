@@ -3,10 +3,11 @@
 #include <raymath.h>
 
 #include "../core/define.h"
+#include "input.h"
 
 class Crusher {
 public:
-	void tick(f32 dt);
+	void tick(f32 dt, Buffered_Input &input);
 	void draw() const;
 	void get_rects(Rectangle &left, Rectangle &right) const;
 
