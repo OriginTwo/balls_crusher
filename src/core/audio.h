@@ -15,12 +15,13 @@ public:
 
 	static void play_sound(Sound_ID id);
 
-	static void increase_master_volume();
-	static void decrease_master_volume();
-	static void increase_effects_volume();
-	static void decrease_effects_volume();
-	static void increase_music_volume();
-	static void decrease_music_volume();
+	// return true if volume changed
+	static bool increase_master_volume();
+	static bool decrease_master_volume();
+	static bool increase_effects_volume();
+	static bool decrease_effects_volume();
+	static bool increase_music_volume();
+	static bool decrease_music_volume();
 
 	inline static i32 get_master_volume() {return s_master_volume;}
 	inline static i32 get_effects_volume() {return s_effects_volume;}

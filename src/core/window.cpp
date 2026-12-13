@@ -20,16 +20,20 @@ namespace {
 	}
 }
 
-void Window::increase_size() {
+bool Window::increase_size() {
 	if (curr_index < Window::NUM_SIZES - 1) {
 		set_size(curr_index + 1);
+		return true;
 	}
+	return false;
 }
 
-void Window::decrease_size() {
+bool Window::decrease_size() {
 	if (curr_index > 0) {
 		set_size(curr_index - 1);
+		return true;
 	}
+	return false;
 }
 
 void Window::get_size(i32 &w, i32 &h) {

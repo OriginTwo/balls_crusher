@@ -33,40 +33,52 @@ void Audio::play_sound(Sound_ID id) {
 	s_sounds.push_back(instance);
 }
 
-void Audio::increase_master_volume() {
+bool Audio::increase_master_volume() {
 	if (s_master_volume < 100) {
 		s_master_volume += 5;
 		SetMasterVolume(f32(s_master_volume)/100.0f);
+		return true;
 	}
+	return false;
 }
 
-void Audio::decrease_master_volume() {
+bool Audio::decrease_master_volume() {
 	if (s_master_volume > 0) {
 		s_master_volume -= 5;
 		SetMasterVolume(f32(s_master_volume)/100.0f);
+		return true;
 	}
+	return false;
 }
 
-void Audio::increase_effects_volume() {
+bool Audio::increase_effects_volume() {
 	if (s_effects_volume < 100) {
 		s_effects_volume += 5;
+		return true;
 	}
+	return false;
 }
 
-void Audio::decrease_effects_volume() {
+bool Audio::decrease_effects_volume() {
 	if (s_effects_volume > 0) {
 		s_effects_volume -= 5;
+		return true;
 	}
+	return false;
 }
 
-void Audio::increase_music_volume() {
+bool Audio::increase_music_volume() {
 	if (s_music_volume < 100) {
 		s_music_volume += 5;
+		return true;
 	}
+	return false;
 }
 
-void Audio::decrease_music_volume() {
+bool Audio::decrease_music_volume() {
 	if (s_music_volume > 0) {
 		s_music_volume -= 5;
+		return true;
 	}
+	return false;
 }

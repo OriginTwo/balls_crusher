@@ -165,23 +165,23 @@ void Scene_Menu::state_options_tick(f32 dt) {
 
 	switch (m_option_index) {
 	case OPTION_WINDOW_SIZE: {
-		if (IsKeyPressed(KEY_LEFT)) Window::decrease_size();
-		if (IsKeyPressed(KEY_RIGHT)) Window::increase_size();
+		if (IsKeyPressed(KEY_LEFT)) if (Window::decrease_size()) Audio::play_sound(Sound_ID::Ui_Selected);
+		if (IsKeyPressed(KEY_RIGHT)) if (Window::increase_size()) Audio::play_sound(Sound_ID::Ui_Selected);
 	} break;
 
 	case OPTION_AUDIO_MASTER: {
-		if (IsKeyPressed(KEY_LEFT)) Audio::decrease_master_volume();
-		if (IsKeyPressed(KEY_RIGHT)) Audio::increase_master_volume();
+		if (IsKeyPressed(KEY_LEFT)) if (Audio::decrease_master_volume()) Audio::play_sound(Sound_ID::Ui_Selected);
+		if (IsKeyPressed(KEY_RIGHT)) if (Audio::increase_master_volume()) Audio::play_sound(Sound_ID::Ui_Selected);
 	} break;
 
 	case OPTION_AUDIO_EFFECTS: {
-		if (IsKeyPressed(KEY_LEFT)) Audio::decrease_effects_volume();
-		if (IsKeyPressed(KEY_RIGHT)) Audio::increase_effects_volume();
+		if (IsKeyPressed(KEY_LEFT)) if (Audio::decrease_effects_volume()) Audio::play_sound(Sound_ID::Ui_Selected);
+		if (IsKeyPressed(KEY_RIGHT)) if (Audio::increase_effects_volume()) Audio::play_sound(Sound_ID::Ui_Selected);
 	} break;
 
 	case OPTION_AUDIO_MUSIC: {
-		if (IsKeyPressed(KEY_LEFT)) Audio::decrease_music_volume();
-		if (IsKeyPressed(KEY_RIGHT)) Audio::increase_music_volume();
+		if (IsKeyPressed(KEY_LEFT)) if (Audio::decrease_music_volume()) Audio::play_sound(Sound_ID::Ui_Selected);
+		if (IsKeyPressed(KEY_RIGHT)) if (Audio::increase_music_volume()) Audio::play_sound(Sound_ID::Ui_Selected);
 	} break;
 
 	case OPTION_DELETE_SAVE: {
