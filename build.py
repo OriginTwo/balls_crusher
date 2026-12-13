@@ -24,6 +24,15 @@ for src_dir in SRC_DIRS:
 		SRC.append(str(src_path))
 		OBJ.append(str(pathlib.Path(OBJ_DIR).joinpath(file).with_suffix(".o")))
 
+def asset():
+	if os.path.getmtime("tool/res2code.cpp") < os.path.getmtime("tool/res2code.exe"):
+		return
+
+	cwd = os.getcwd()
+	os.chdir("tool")
+	subprocess.call(["g++", "res2code.cpp", "-o", "res2code.exe"])
+	os.chdir(cwd)
+
 def build():
 	CONFIG = "debug"
 	if len(sys.argv) == 2 and sys.argv[1][0] == '-':
@@ -46,9 +55,12 @@ def build():
 
 	print(f"-- Configuration: {CONFIG}")
 
-	new_obj = False
+	print("-- Res2code")
+	asset()
+	subprocess.call(["tool/res2code.exe"])
+
+	print("-- Compiling")
 	for i in range(len(SRC)):
-		new_obj = True
 		print(f" {SRC[i]}")
 		subprocess.call([
 			"g++",
@@ -57,16 +69,13 @@ def build():
 			"-o", OBJ[i],
 		])
 
-	if new_obj:
-		print("-- Linking")
-		subprocess.call([
-			"g++",
-			*OBJ,
-			"-o", EXE,
-			*LFLAGS,
-		])
-	else:
-		print("-- Executable is already up to date")
+	print("-- Linking")
+	subprocess.call([
+		"g++",
+		*OBJ,
+		"-o", EXE,
+		*LFLAGS,
+	])
 
 def run():
 	subprocess.call([EXE])
@@ -89,6 +98,7 @@ ACTIONS = {
 	"run": run,
 	"buildrun": build_run,
 	"clean": clean,
+	"asset": asset,
 }
 
 ACTION = "build"

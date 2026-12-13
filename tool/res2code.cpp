@@ -10,13 +10,21 @@ std::ofstream data_file;
 
 std::vector<std::pair<std::string, std::string>> id2data;
 
-void generate(const std::string &name, const std::filesystem::path &dir) {
+void generate(
+	const std::string &name,
+	const std::filesystem::path &dir,
+	const std::string &ext
+) {
 	id2data.clear();
 
 	std::string id_type = name + "_ID";
 	id_file << "enum class " << id_type << " {\n";
 
 	for (const auto &dir_entry : std::filesystem::directory_iterator{dir}) {
+		if (dir_entry.path().extension() != ext) {
+			continue;
+		}
+
 		std::string id_name = dir_entry.path().stem().string();
 		id_name[0] = std::toupper(id_name[0]);
 		for (size_t i = 1; i < id_name.size(); i++) {
@@ -51,13 +59,13 @@ void generate(const std::string &name, const std::filesystem::path &dir) {
 }
 
 int main() {
-	id_file = std::ofstream("src/generated_asset_ids.h");
-	data_file = std::ofstream("src/generated_asset_data.h");
+	id_file = std::ofstream("src/core/generated_asset_ids.h");
+	data_file = std::ofstream("src/core/generated_asset_data.h");
 
-	generate("Texture", "build/res/texture");
-	generate("Sound", "build/res/sound");
-	generate("Music", "build/res/music");
-	generate("Font", "build/res/font");
+	generate("Texture", "build/res/texture", ".png");
+	generate("Sound", "build/res/sound", ".ogg");
+	generate("Music", "build/res/music", ".ogg");
+	generate("Font", "build/res/font", ".ttf");
 
 	id_file.close();
 	data_file.close();
