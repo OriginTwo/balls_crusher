@@ -13,7 +13,7 @@ namespace {
 	constexpr f32 CLOSED_DURATION = 0.15f;
 }
 
-void Crusher::tick(f32 dt, Buffered_Input &input) {
+bool Crusher::tick(f32 dt, Buffered_Input &input) {
 	if (
 		m_state == Crusher::State::Idle ||
 		(m_state == Crusher::State::Openning && m_crush_ratio < 0.6f)
@@ -21,17 +21,21 @@ void Crusher::tick(f32 dt, Buffered_Input &input) {
 		if (input.consume()) m_state = Crusher::State::Closing;
 	}
 
+	bool result = false;
+
 	switch (m_state) {
 	case Crusher::State::Idle: break;
 
 	case Crusher::State::Closing: {
 		m_crush_ratio += dt*SPEED;
 		if (m_crush_ratio >= 1.0f) {
+			Audio::play_sound(Sound_ID::Crusher_Impact);
+
 			m_state = Crusher::State::Closed;
 			m_crush_ratio = 1.0f;
 			m_closed_timer = 0.0f;
 
-			Audio::play_sound(Sound_ID::Crusher_Impact);
+			result = true;
 		}
 	} break;
 
@@ -50,11 +54,17 @@ void Crusher::tick(f32 dt, Buffered_Input &input) {
 		}
 	} break;
 	}
+
+	return result;
 }
 
-void Crusher::draw() const {
+void Crusher::draw(Vector2 offset) const {
 	Rectangle left, right;
 	get_rects(left, right);
+	left.x += offset.x;
+	left.y += offset.y;
+	right.x += offset.x;
+	right.y += offset.y;
 	DrawRectangleRec(left, {200, 200, 200, 255});
 	DrawRectangleRec(right, {200, 200, 200, 255});
 }

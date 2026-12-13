@@ -18,7 +18,7 @@ public:
 
 	Ball(f32 terminal);
 	State tick(f32 dt, const Crusher &crusher);
-	void draw() const;
+	void draw(Vector2 offset) const;
 
 private:
 	friend class Ball_Manager;
@@ -36,7 +36,7 @@ public:
 	void game_over();
 
 	bool tick(f32 dt);  // return true if a ball has escaped
-	void draw();
+	void draw(Vector2 offset) const;
 
 private:
 	std::vector<Ball> m_balls;

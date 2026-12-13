@@ -52,7 +52,6 @@ int main() {
 		Global.scene->draw();
 		EndMode2D();
 
-		DrawFPS(0, 0);
 		EndDrawing();
 	}
 

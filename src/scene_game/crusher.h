@@ -7,8 +7,9 @@
 
 class Crusher {
 public:
-	void tick(f32 dt, Buffered_Input &input);
-	void draw() const;
+	// return true if just closed
+	bool tick(f32 dt, Buffered_Input &input);
+	void draw(Vector2 offset) const;
 	void get_rects(Rectangle &left, Rectangle &right) const;
 
 private:

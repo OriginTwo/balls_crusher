@@ -29,6 +29,10 @@ private:
 	Ball_Manager m_ball_man;
 	f32 m_score_text_anim_scale = 0.0f;
 
+	f32 m_shake_timer = 0.0f;
+	f32 m_shake_strength = 0.0f;
+	Vector2 m_shake_offset{};
+
 	i32 m_paused_index = 0;
 	bool m_paused_going_to_normal = false;
 	f32 m_paused_to_normal_timer = 0.0f;

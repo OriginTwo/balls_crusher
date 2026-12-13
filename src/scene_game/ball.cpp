@@ -70,11 +70,11 @@ Ball::State Ball::tick(f32 dt, const Crusher &crusher) {
 	return result;
 }
 
-void Ball::draw() const {
+void Ball::draw(Vector2 offset) const {
 	f32 stretch = m_vel/m_terminal*STRETCH_AMOUNT;
 	f32 h_radius = RADIUS*(1.0f - stretch);
 	f32 v_radius = RADIUS*(1.0f + stretch);
-	DrawEllipseV(m_center, h_radius, v_radius, RED);
+	DrawEllipseV(m_center + offset, h_radius, v_radius, RED);
 }
 
 
@@ -145,9 +145,9 @@ bool Ball_Manager::tick(f32 dt) {
 	return any_escaped;
 }
 
-void Ball_Manager::draw() {
+void Ball_Manager::draw(Vector2 offset) const {
 	for (const Ball &ball : m_balls) {
-		ball.draw();
+		ball.draw(offset);
 	}
 }
 

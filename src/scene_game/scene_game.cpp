@@ -6,6 +6,10 @@
 #include "../scene_menu/scene_menu.h"
 
 namespace {
+	constexpr f32 MAX_SHAKE_OFFSET = 15.0f;
+	constexpr f32 SHAKE_DECAY = 2.0f;
+	constexpr f32 SHAKE_TIME_FOR_NEW_OFFSET = 0.05f;
+
 	constexpr const char *PAUSEDS[] = {
 		"Resume",
 		"Restart",
@@ -38,8 +42,8 @@ void Scene_Game::tick(f32 dt) {
 }
 
 void Scene_Game::draw() {
-	m_crusher.draw();
-	m_ball_man.draw();
+	m_crusher.draw(m_shake_offset);
+	m_ball_man.draw(m_shake_offset);
 
 	Draw::text_centered(
 		Font_ID::Averia_Sans_Libre_Bold,
@@ -65,12 +69,31 @@ void Scene_Game::normal_tick(f32 dt) {
 
 	u32 prev_score = Global.score;
 
-	m_crusher.tick(dt, m_input);
+	if (m_crusher.tick(dt, m_input)) {
+		m_shake_strength = 0.3f;
+	}
+
 	if (m_ball_man.tick(dt)) {
 		Audio::play_sound(Sound_ID::Game_Over);
 		m_state = State::Game_Over;
 		m_input.clear();
 		m_ball_man.game_over();
+	}
+
+	if (m_shake_strength > 0.0f) {
+		m_shake_timer += dt;
+		m_shake_strength -= dt*SHAKE_DECAY;
+		if (m_shake_timer > SHAKE_TIME_FOR_NEW_OFFSET) {
+			m_shake_timer -= SHAKE_TIME_FOR_NEW_OFFSET;
+			m_shake_offset = MAX_SHAKE_OFFSET*m_shake_strength*Vector2{
+				Random::rand_float()*2.0f - 1.0f,
+				Random::rand_float()*2.0f - 1.0f,
+			};
+		}
+		if (m_shake_strength <= 0.0f) {
+			m_shake_strength = 0.0f;
+			m_shake_offset = {};
+		}
 	}
 
 	m_score_text_anim_scale -= dt*5.0f;
