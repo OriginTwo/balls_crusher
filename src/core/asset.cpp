@@ -6,25 +6,41 @@
 namespace {
 	#include "generated_asset_data.h"
 
-	Sound load_sound_from_memory(const char *data, int size) {
+	Sound load_sound_impl(const char *data, int size) {
 		Wave wave = LoadWaveFromMemory(".ogg", (const u8 *)data, size);
 		return LoadSoundFromWave(wave);
 	}
+
+	Font load_font_impl(const char *data, int size) {
+		Font font = LoadFontFromMemory(".ttf", (const u8 *)data, size, 64, nullptr, 0);
+		GenTextureMipmaps(&font.texture);
+		SetTextureFilter(font.texture, TEXTURE_FILTER_TRILINEAR);
+		return font;
+	}
+
+	#define load_asset(name, type, id_name) do {\
+			s_##name##s[std::size_t(type##_ID::id_name)] = load_##name##_impl(\
+				type##_##id_name,\
+				type##_##id_name##_size\
+			);\
+		} while (0)
 }
 
 void Asset::load() {
 	// texture
 
 	// sound
-	s_sounds[std::size_t(Sound_ID::Ball_Crushed_1)] = load_sound_from_memory(Sound_Ball_Crushed_1, Sound_Ball_Crushed_1_size);
-	s_sounds[std::size_t(Sound_ID::Ball_Crushed_2)] = load_sound_from_memory(Sound_Ball_Crushed_2, Sound_Ball_Crushed_2_size);
-	s_sounds[std::size_t(Sound_ID::Ball_Crushed_3)] = load_sound_from_memory(Sound_Ball_Crushed_3, Sound_Ball_Crushed_3_size);
-	s_sounds[std::size_t(Sound_ID::Ball_Crushed_4)] = load_sound_from_memory(Sound_Ball_Crushed_4, Sound_Ball_Crushed_4_size);
-	s_sounds[std::size_t(Sound_ID::Crusher_Impact)] = load_sound_from_memory(Sound_Crusher_Impact, Sound_Crusher_Impact_size);
+	load_asset(sound, Sound, Ball_Crushed_1);
+	load_asset(sound, Sound, Ball_Crushed_2);
+	load_asset(sound, Sound, Ball_Crushed_3);
+	load_asset(sound, Sound, Ball_Crushed_4);
+	load_asset(sound, Sound, Crusher_Impact);
 
 	// music
 
 	// font
+	load_asset(font, Font, Averia_Sans_Libre_Regular);
+	load_asset(font, Font, Averia_Sans_Libre_Bold);
 }
 
 void Asset::unload() {

@@ -19,4 +19,5 @@ private:
 	Crusher m_crusher;
 	Ball_Manager m_ball_man;
 	Camera2D m_cam{};
+	f32 m_score_text_anim_scale = 0.0f;
 };

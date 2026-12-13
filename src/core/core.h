@@ -6,3 +6,4 @@
 #include "asset.h"
 #include "input.h"
 #include "scene.h"
+#include "draw.h"
