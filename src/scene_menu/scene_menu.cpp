@@ -9,9 +9,6 @@
 #include "../scene_game/scene_game.h"
 
 namespace {
-	constexpr Color COL_YELLOW = {224, 174, 92, 255};
-	constexpr Color COL_RED = {207, 62, 65, 255};
-
 	constexpr f32 DELETE_SAVE_DECAY = 5.0f;
 	constexpr f32 DELETE_SAVE_DURATION = 2.0f;
 	constexpr f32 DELETE_SAVE_COOLDOWN = 2.0f;
