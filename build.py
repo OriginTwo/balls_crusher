@@ -5,7 +5,7 @@ import subprocess
 
 BIN_DIR = "build"
 OBJ_DIR = "build/obj"
-SRC_DIRS = ["src", "src/core", "src/scene_game"]
+SRC_DIRS = ["src", "src/core", "src/scene_menu", "src/scene_game"]
 EXE = str(pathlib.Path(BIN_DIR).joinpath("game.exe"))
 SRC = []
 OBJ = []

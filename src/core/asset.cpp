@@ -12,7 +12,7 @@ namespace {
 	}
 
 	Font load_font_impl(const char *data, int size) {
-		Font font = LoadFontFromMemory(".ttf", (const u8 *)data, size, 64, nullptr, 0);
+		Font font = LoadFontFromMemory(".ttf", (const u8 *)data, size, 144, nullptr, 0);
 		GenTextureMipmaps(&font.texture);
 		SetTextureFilter(font.texture, TEXTURE_FILTER_TRILINEAR);
 		return font;

@@ -8,5 +8,6 @@
 #include "asset.h"
 
 namespace Draw {
+	void text_bottom(Font_ID id, const char *text, Vector2 pos, f32 size, Color color);
 	void text_centered(Font_ID id, const char *text, Vector2 pos, f32 size, Color color);
 }

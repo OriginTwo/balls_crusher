@@ -3,65 +3,57 @@
 #include <raylib.h>
 
 #include "core/core.h"
-#include "scene_game/scene.h"
+#include "scene_menu/scene_menu.h"
+#include "scene_game/scene_game.h"
 #include "global.h"
 
 int main() {
-	constexpr i32 WIN_WIDTHS[]  = {300, 400, 500, 600, 700};
-	constexpr i32 WIN_HEIGHTS[] = {450, 600, 750, 900, 1050};
-	constexpr i32 NUM_WIN_SIZES = sizeof(WIN_WIDTHS)/sizeof(WIN_WIDTHS[0]);
-	constexpr i32 DEFAULT_WIN_SIZE = 2;
-
-	i32 win_size = DEFAULT_WIN_SIZE;
+	i32 win_size = Window::DEFAULT_INDEX;
 
 	SetTraceLogLevel(LOG_NONE);
 	SetConfigFlags(FLAG_VSYNC_HINT);
-	InitWindow(WIN_WIDTHS[win_size], WIN_HEIGHTS[win_size], "Ball Crusher");
+	InitWindow(Window::WIDTHS[win_size], Window::HEIGHTS[win_size], "Ball Crusher");
 	InitAudioDevice();
 
 	Random::init();
 	Asset::load();
 
-	Global.world_w = f32(WIN_WIDTHS[DEFAULT_WIN_SIZE]);
-	Global.world_h = f32(WIN_HEIGHTS[DEFAULT_WIN_SIZE]);
+	Global.world_w = f32(Window::WIDTHS[win_size]);
+	Global.world_h = f32(Window::HEIGHTS[win_size]);
 
-	Scene *scene = new Scene_Game();
+	Global.scene = new Scene_Menu();
 
-	while (!WindowShouldClose()) {
+	while (Global.app_running) {
+		Global.app_running = !WindowShouldClose();
+
 		i32 prev_win_size = win_size;
 		if (IsKeyPressed(KEY_MINUS)) {
-			win_size = (win_size + NUM_WIN_SIZES - 1)%NUM_WIN_SIZES;
+			win_size = (win_size + Window::NUM_SIZES - 1)%Window::NUM_SIZES;
 		}
 		if (IsKeyPressed(KEY_EQUAL)) {
-			win_size = (win_size + 1)%NUM_WIN_SIZES;
+			win_size = (win_size + 1)%Window::NUM_SIZES;
 		}
 
 		if (win_size != prev_win_size) {
-			Vector2 pos = GetWindowPosition();
-			Vector2 old_size = {f32(WIN_WIDTHS[prev_win_size]), f32(WIN_HEIGHTS[prev_win_size])};
-			SetWindowSize(WIN_WIDTHS[win_size], WIN_HEIGHTS[win_size]);
-			Vector2 new_size = {f32(WIN_WIDTHS[win_size]), f32(WIN_HEIGHTS[win_size])};
-			pos -= (new_size - old_size)/2.0f;
-			SetWindowPosition(i32(pos.x), i32(pos.y));
-
-			scene->rescaled(new_size.x/f32(WIN_WIDTHS[DEFAULT_WIN_SIZE]));
+			Window::set_size(win_size);
 		}
 
 		f32 dt = GetFrameTime();
 
-		Input::tick();
-		scene->tick(dt);
+		Global.scene->tick(dt);
 
 		BeginDrawing();
 		ClearBackground(BLACK);
 
-		scene->draw();
+		BeginMode2D(Window::get_camera());
+		Global.scene->draw();
+		EndMode2D();
 
 		DrawFPS(0, 0);
 		EndDrawing();
 	}
 
-	delete scene;
+	delete Global.scene;
 
 	Asset::unload();
 
