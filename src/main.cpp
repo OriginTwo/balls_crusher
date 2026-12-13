@@ -15,6 +15,8 @@ int main() {
 	InitWindow(Window::WIDTHS[win_size], Window::HEIGHTS[win_size], "Ball Crusher");
 	InitAudioDevice();
 
+	SetExitKey(KEY_NULL);
+
 	Random::init();
 	Asset::load();
 
@@ -26,20 +28,7 @@ int main() {
 	while (Global.app_running) {
 		Global.app_running = !WindowShouldClose();
 
-		i32 prev_win_size = win_size;
-		if (IsKeyPressed(KEY_MINUS)) {
-			win_size = (win_size + Window::NUM_SIZES - 1)%Window::NUM_SIZES;
-		}
-		if (IsKeyPressed(KEY_EQUAL)) {
-			win_size = (win_size + 1)%Window::NUM_SIZES;
-		}
-
-		if (win_size != prev_win_size) {
-			Window::set_size(win_size);
-		}
-
 		f32 dt = GetFrameTime();
-
 		Global.scene->tick(dt);
 
 		BeginDrawing();

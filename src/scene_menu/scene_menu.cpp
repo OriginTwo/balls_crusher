@@ -1,21 +1,40 @@
+#include <raylib.h>
+
 #include "../core/core.h"
 #include "../global.h"
 #include "scene_menu.h"
 #include "../scene_game/scene_game.h"
 
 namespace {
-	constexpr f32 FONT_SIZE = 58.0f;
+	constexpr Color COL_YELLOW = {224, 174, 92, 255};
+	constexpr Color COL_RED = {207, 62, 65, 255};
 
-	constexpr const char *OPTIONS[] = {
+	constexpr f32 DELETE_SAVE_DURATION = 2.0f;
+	constexpr f32 DELETE_SAVE_DECAY = 5.0f;
+
+	constexpr f32 MENU_FONT_SIZE = 58.0f;
+
+	constexpr const char *MENUS[] = {
 		"New Game",
-		"Settings",
+		"Options",
 		"Quit Game"
 	};
 
 	enum {
-		OPTION_NEW_GAME,
-		OPTION_SETTINGS,
-		OPTION_QUIT_GAME,
+		MENU_NEW_GAME,
+		MENU_OPTIONS,
+		MENU_QUIT_GAME,
+		NUM_MENUS,
+	};
+
+	constexpr f32 OPTION_FONT_SIZE = 40.0f;
+
+	enum {
+		OPTION_WINDOW_SIZE,
+		OPTION_AUDIO_MASTER,
+		OPTION_AUDIO_EFFECTS,
+		OPTION_AUDIO_MUSIC,
+		OPTION_DELETE_SAVE,
 		NUM_OPTIONS,
 	};
 }
@@ -27,31 +46,46 @@ Scene_Menu::~Scene_Menu() {
 }
 
 void Scene_Menu::tick(f32 dt) {
-	if (IsKeyPressed(KEY_SPACE)) {
-		switch (m_menu_index) {
-		case OPTION_NEW_GAME: {
-			delete Global.scene;
-			Global.scene = new Scene_Game();
-		} break;
-
-		case OPTION_SETTINGS: {
-		} break;
-
-		case OPTION_QUIT_GAME: {
-			Global.app_running = false;
-		} break;
-		}
-	}
-
-	if (IsKeyPressed(KEY_UP) && m_menu_index > 0) {
-		m_menu_index--;
-	}
-	if (IsKeyPressed(KEY_DOWN) && m_menu_index < NUM_OPTIONS - 1) {
-		m_menu_index++;
+	switch (m_state) {
+	case State::Menu: state_menu_tick(dt); break;
+	case State::Options: state_options_tick(dt); break;
 	}
 }
 
 void Scene_Menu::draw() {
+	switch (m_state) {
+	case State::Menu: state_menu_draw(); break;
+	case State::Options: state_options_draw(); break;
+	}
+}
+
+void Scene_Menu::state_menu_tick(f32 dt) {
+	if (IsKeyPressed(KEY_UP) && m_menu_index > 0) {
+		m_menu_index--;
+	}
+	if (IsKeyPressed(KEY_DOWN) && m_menu_index < NUM_MENUS - 1) {
+		m_menu_index++;
+	}
+
+	if (IsKeyPressed(KEY_SPACE)) {
+		switch (m_menu_index) {
+		case MENU_NEW_GAME: {
+			delete Global.scene;
+			Global.scene = new Scene_Game();
+		} break;
+
+		case MENU_OPTIONS: {
+			m_state = State::Options;
+		} break;
+
+		case MENU_QUIT_GAME: {
+			Global.app_running = false;
+		} break;
+		}
+	}
+}
+
+void Scene_Menu::state_menu_draw() {
 	f32 x = Global.world_w*0.5f;
 	f32 y = Global.world_h*0.6f;
 
@@ -60,22 +94,22 @@ void Scene_Menu::draw() {
 		"BALL",
 		{x, Global.world_h*0.25f},
 		150.0f,
-		{224, 174, 92, 255}
+		COL_YELLOW
 	);
 	Draw::text_centered(
 		Font_ID::Averia_Sans_Libre_Bold,
 		"CRUSHER",
 		{x, Global.world_h*0.25f + 90.0f},
 		80.0f,
-		{207, 62, 65, 255}
+		COL_RED
 	);
 
-	for (i32 i = 0; i < NUM_OPTIONS; i++) {
+	for (i32 i = 0; i < NUM_MENUS; i++) {
 		Draw::text_centered(
 			Font_ID::Averia_Sans_Libre_Regular,
-			OPTIONS[i],
-			{x, y + FONT_SIZE*f32(i)},
-			FONT_SIZE,
+			MENUS[i],
+			{x, y + MENU_FONT_SIZE*f32(i)},
+			MENU_FONT_SIZE,
 			RAYWHITE
 		);
 	}
@@ -84,16 +118,16 @@ void Scene_Menu::draw() {
 	Draw::text_centered(
 		Font_ID::Averia_Sans_Libre_Bold,
 		">",
-		{x - offset, y + FONT_SIZE*f32(m_menu_index)},
-		FONT_SIZE,
-		RAYWHITE
+		{x - offset, y + MENU_FONT_SIZE*f32(m_menu_index)},
+		MENU_FONT_SIZE,
+		COL_YELLOW
 	);
 	Draw::text_centered(
 		Font_ID::Averia_Sans_Libre_Bold,
 		"<",
-		{x + offset, y + FONT_SIZE*f32(m_menu_index)},
-		FONT_SIZE,
-		RAYWHITE
+		{x + offset, y + MENU_FONT_SIZE*f32(m_menu_index)},
+		MENU_FONT_SIZE,
+		COL_YELLOW
 	);
 
 	Draw::text_bottom(
@@ -102,5 +136,177 @@ void Scene_Menu::draw() {
 		{4.0f, Global.world_h - 4.0f},
 		24.0f,
 		{144, 144, 144, 255}
+	);
+}
+
+void Scene_Menu::state_options_tick(f32 dt) {
+	if (IsKeyPressed(KEY_ESCAPE)) {
+		m_state = State::Menu;
+	}
+
+	if (IsKeyPressed(KEY_UP) && m_option_index > 0) {
+		m_option_index--;
+	}
+	if (IsKeyPressed(KEY_DOWN) && m_option_index < NUM_OPTIONS - 1) {
+		m_option_index++;
+	}
+
+	switch (m_option_index) {
+	case OPTION_WINDOW_SIZE: {
+		if (IsKeyPressed(KEY_LEFT)) Window::decrease_size();
+		if (IsKeyPressed(KEY_RIGHT)) Window::increase_size();
+	} break;
+
+	case OPTION_AUDIO_MASTER: {
+	} break;
+
+	case OPTION_AUDIO_EFFECTS: {
+	} break;
+
+	case OPTION_AUDIO_MUSIC: {
+	} break;
+
+	case OPTION_DELETE_SAVE: {
+		if (IsKeyDown(KEY_SPACE)) {
+			m_delete_save_timer += dt;
+		} else {
+			m_delete_save_timer -= dt*DELETE_SAVE_DECAY;
+		}
+
+		if (m_delete_save_timer < 0.0f) {
+			m_delete_save_timer = 0.0f;
+		} else if (m_delete_save_timer > DELETE_SAVE_DURATION) {
+			m_delete_save_timer = DELETE_SAVE_DURATION;
+		}
+	} break;
+	}
+}
+
+void Scene_Menu::state_options_draw() {
+	f32 left_x = Global.world_w*0.2f;
+	f32 right_x = Global.world_w*0.8f;
+	f32 y = Global.world_h*0.275f;
+
+	Draw::text_centered(
+		Font_ID::Averia_Sans_Libre_Bold,
+		"WINDOW",
+		{Global.world_w/2.0f, y},
+		OPTION_FONT_SIZE,
+		COL_YELLOW
+	);
+
+	y += OPTION_FONT_SIZE*0.7f;
+
+	Draw::text_left(
+		Font_ID::Averia_Sans_Libre_Regular,
+		"Size",
+		{left_x, y},
+		OPTION_FONT_SIZE,
+		RAYWHITE
+	);
+
+	i32 win_width, win_height;
+	Window::get_size(win_width, win_height);
+	Draw::text_right(
+		Font_ID::Averia_Sans_Libre_Regular,
+		TextFormat("< %dx%d >", win_width, win_height),
+		{right_x, y},
+		OPTION_FONT_SIZE,
+		RAYWHITE
+	);
+
+	Draw::text_centered(
+		Font_ID::Averia_Sans_Libre_Bold,
+		"AUDIO",
+		{Global.world_w/2.0f, y + OPTION_FONT_SIZE*(2.5f)},
+		OPTION_FONT_SIZE,
+		COL_YELLOW
+	);
+
+	Draw::text_left(
+		Font_ID::Averia_Sans_Libre_Regular,
+		"Master",
+		{left_x, y + OPTION_FONT_SIZE*(3.2f)},
+		OPTION_FONT_SIZE,
+		RAYWHITE
+	);
+
+	Draw::text_right(
+		Font_ID::Averia_Sans_Libre_Regular,
+		"< 100 >",
+		{right_x, y + OPTION_FONT_SIZE*(3.2f)},
+		OPTION_FONT_SIZE,
+		RAYWHITE
+	);
+
+	Draw::text_left(
+		Font_ID::Averia_Sans_Libre_Regular,
+		"Effects",
+		{left_x, y + OPTION_FONT_SIZE*(4.2f)},
+		OPTION_FONT_SIZE,
+		RAYWHITE
+	);
+
+	Draw::text_right(
+		Font_ID::Averia_Sans_Libre_Regular,
+		"< 100 >",
+		{right_x, y + OPTION_FONT_SIZE*(4.2f)},
+		OPTION_FONT_SIZE,
+		RAYWHITE
+	);
+
+	Draw::text_left(
+		Font_ID::Averia_Sans_Libre_Regular,
+		"Music",
+		{left_x, y + OPTION_FONT_SIZE*(5.2f)},
+		OPTION_FONT_SIZE,
+		RAYWHITE
+	);
+
+	Draw::text_right(
+		Font_ID::Averia_Sans_Libre_Regular,
+		"< 100 >",
+		{right_x, y + OPTION_FONT_SIZE*(5.2f)},
+		OPTION_FONT_SIZE,
+		RAYWHITE
+	);
+
+	Rectangle delete_rect;
+	delete_rect.width = Global.world_w*0.5f*(m_delete_save_timer/DELETE_SAVE_DURATION),
+	delete_rect.height = OPTION_FONT_SIZE*1.6f,
+	delete_rect.x = Global.world_w*0.25f,
+	delete_rect.y = y + OPTION_FONT_SIZE*(7.7f) - delete_rect.height/2.0f,
+	DrawRectangleRec(delete_rect, COL_YELLOW);
+
+	Draw::text_centered(
+		Font_ID::Averia_Sans_Libre_Bold,
+		"Delete Save",
+		{Global.world_w/2.0f, y + OPTION_FONT_SIZE*(7.7f)},
+		OPTION_FONT_SIZE,
+		COL_RED
+	);
+
+	f32 offset = Global.world_w*0.07f - std::sinf(f32(GetTime())*8.0f)*6.0f;
+	f32 y_mul = 0.0f;
+
+	if (OPTION_AUDIO_MASTER <= m_option_index && m_option_index <= OPTION_AUDIO_MUSIC) {
+		y_mul = 3.2f + f32(m_option_index - OPTION_AUDIO_MASTER);
+	} else if (m_option_index == OPTION_DELETE_SAVE) {
+		y_mul = 7.2f;
+	}
+
+	Draw::text_right(
+		Font_ID::Averia_Sans_Libre_Bold,
+		">",
+		{left_x - offset, y + OPTION_FONT_SIZE*y_mul},
+		OPTION_FONT_SIZE,
+		COL_YELLOW
+	);
+	Draw::text_left(
+		Font_ID::Averia_Sans_Libre_Bold,
+		"<",
+		{right_x + offset, y + OPTION_FONT_SIZE*y_mul},
+		OPTION_FONT_SIZE,
+		COL_YELLOW
 	);
 }
