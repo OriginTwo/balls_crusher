@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <tuple>
 
 #include <raylib.h>
 
@@ -14,6 +15,7 @@ public:
 	static void tick();
 
 	static void play_sound(Sound_ID id);
+	static void play_music(Music_ID id);
 
 	// return true if volume changed
 	static bool set_master_volume(i32 new_volume);
@@ -30,4 +32,6 @@ private:
 	inline static i32 s_music_volume = 100;
 
 	inline static std::vector<Sound> s_sounds;
+	// (music, volume)
+	inline static std::pair<Music, f32> s_music;
 };

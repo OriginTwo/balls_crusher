@@ -18,6 +18,10 @@ namespace {
 		return font;
 	}
 
+	std::pair<Music, f32> load_music_impl(const char *data, int size) {
+		return {LoadMusicStreamFromMemory(".ogg", (const u8 *)data, size), 1.0f};
+	}
+
 	#define load_asset(name, type, id_name) do {\
 			s_##name##s[std::size_t(type##_ID::id_name)] = load_##name##_impl(\
 				type##_##id_name,\
@@ -27,6 +31,10 @@ namespace {
 
 	#define set_sound_volume(name, vol) do {\
 			s_sounds[std::size_t(Sound_ID::name)].second = vol;\
+		} while (0)
+
+	#define set_music_volume(name, vol) do {\
+			s_musics[std::size_t(Music_ID::name)].second = vol;\
 		} while (0)
 }
 
@@ -44,17 +52,20 @@ void Asset::load() {
 	load_asset(sound, Sound, Crusher_Impact);
 	load_asset(sound, Sound, Game_Over);
 
-	set_sound_volume(Ui_Selected, 0.60f);
-	set_sound_volume(Ui_Accepted, 1.20f);
-	set_sound_volume(Save_Deleted, 0.30f);
-	set_sound_volume(Ball_Crushed_1, 0.20f);
-	set_sound_volume(Ball_Crushed_2, 0.20f);
-	set_sound_volume(Ball_Crushed_3, 0.20f);
-	set_sound_volume(Ball_Crushed_4, 0.20f);
-	set_sound_volume(Crusher_Impact, 0.20f);
-	set_sound_volume(Game_Over, 0.60f);
+	set_sound_volume(Ui_Selected, 0.90f);
+	set_sound_volume(Ui_Accepted, 1.30f);
+	set_sound_volume(Save_Deleted, 0.50f);
+	set_sound_volume(Ball_Crushed_1, 0.50f);
+	set_sound_volume(Ball_Crushed_2, 0.50f);
+	set_sound_volume(Ball_Crushed_3, 0.50f);
+	set_sound_volume(Ball_Crushed_4, 0.50f);
+	set_sound_volume(Crusher_Impact, 0.60f);
+	set_sound_volume(Game_Over, 1.00f);
 
 	// music
+	load_asset(music, Music, Moonlight);
+
+	set_music_volume(Moonlight, 0.15f);
 
 	// font
 	load_asset(font, Font, Averia_Sans_Libre_Regular);
@@ -71,7 +82,7 @@ void Asset::unload() {
 		UnloadSound(sound);
 	}
 
-	for (Music &music : s_musics) {
+	for (auto &[music, volume] : s_musics) {
 		UnloadMusicStream(music);
 	}
 
@@ -88,7 +99,7 @@ std::pair<Sound, f32> Asset::get_sound(Sound_ID id) {
 	return s_sounds[std::size_t(id)];
 }
 
-Music Asset::get_music(Music_ID id) {
+std::pair<Music, f32> Asset::get_music(Music_ID id) {
 	return s_musics[std::size_t(id)];
 }
 

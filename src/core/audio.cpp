@@ -27,6 +27,11 @@ void Audio::tick() {
 			s_sounds.pop_back();
 		}
 	}
+
+	if (IsMusicStreamPlaying(s_music.first)) {
+		SetMusicVolume(s_music.first, f32(s_music_volume)/100.0f*s_music.second);
+		UpdateMusicStream(s_music.first);
+	}
 }
 
 void Audio::play_sound(Sound_ID id) {
@@ -35,6 +40,11 @@ void Audio::play_sound(Sound_ID id) {
 	SetSoundVolume(instance, f32(s_effects_volume)/100.0f*base_volume);
 	PlaySound(instance);
 	s_sounds.push_back(instance);
+}
+
+void Audio::play_music(Music_ID id) {
+	s_music = Asset::get_music(id);
+	PlayMusicStream(s_music.first);
 }
 
 bool Audio::set_master_volume(i32 new_volume) {

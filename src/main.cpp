@@ -38,6 +38,8 @@ int main() {
 
 	Global.scene = new Scene_Menu();
 
+	Audio::play_music(Music_ID::Moonlight);
+
 	while (Global.app_running) {
 		Global.app_running = !WindowShouldClose();
 
