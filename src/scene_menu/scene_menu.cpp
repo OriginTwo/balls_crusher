@@ -81,6 +81,7 @@ void Scene_Menu::state_menu_tick(f32 dt) {
 		case MENU_OPTIONS: {
 			Audio::play_sound(Sound_ID::Ui_Accepted);
 			m_state = State::Options;
+			m_option_index = 0;
 		} break;
 
 		case MENU_QUIT_GAME: {
