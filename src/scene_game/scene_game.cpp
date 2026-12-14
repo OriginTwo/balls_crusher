@@ -106,6 +106,15 @@ void Scene_Game::normal_tick(f32 dt) {
 }
 
 void Scene_Game::paused_tick(f32 dt) {
+	if (m_paused_going_to_normal) {
+		m_paused_to_normal_timer -= dt;
+		if (m_paused_to_normal_timer <= 0.0f) {
+			m_paused_going_to_normal = false;
+			m_state = State::Normal;
+		}
+		return;
+	}
+
 	if (IsKeyPressed(KEY_ESCAPE)) {
 		Audio::play_sound(Sound_ID::Ui_Accepted);
 		m_paused_going_to_normal = true;
@@ -139,14 +148,6 @@ void Scene_Game::paused_tick(f32 dt) {
 			delete Global.scene;
 			Global.scene = new Scene_Menu();
 		} break;
-		}
-	}
-
-	if (m_paused_going_to_normal) {
-		m_paused_to_normal_timer -= dt;
-		if (m_paused_to_normal_timer <= 0.0f) {
-			m_paused_going_to_normal = false;
-			m_state = State::Normal;
 		}
 	}
 }
