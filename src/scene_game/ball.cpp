@@ -11,6 +11,7 @@ namespace {
 	constexpr f32 BOUNCE = 500.0f;
 	constexpr f32 X_RANGE = 1.0f/4.5f;
 	constexpr f32 STRETCH_AMOUNT = 0.2f;
+	constexpr f32 BOUNCE_ANIM_DECAY = 4.0f;
 }
 
 Ball::Ball(f32 terminal) : m_terminal(terminal) {
@@ -28,6 +29,13 @@ Ball::State Ball::tick(f32 dt, const Crusher &crusher) {
 	if (m_vel > m_terminal) m_vel = m_terminal;
 
 	m_center.y += m_vel*dt;
+
+	if (m_bounce_anim_strength > 0.0f) {
+		m_bounce_anim_strength -= dt*BOUNCE_ANIM_DECAY;
+		if (m_bounce_anim_strength < 0.0f) {
+			m_bounce_anim_strength = 0.0f;
+		}
+	}
 
 	Rectangle crush_left, crush_right;
 	crusher.get_rects(crush_left, crush_right);
@@ -67,6 +75,7 @@ Ball::State Ball::tick(f32 dt, const Crusher &crusher) {
 				// bounce
 				f32 dir = (m_center.y - crush_left.y) < 0.0f ? -1.0f : 1.0f;
 				m_vel = BOUNCE*dir;
+				m_bounce_anim_strength = 1.0f;
 			}
 		}
 	}
@@ -75,7 +84,8 @@ Ball::State Ball::tick(f32 dt, const Crusher &crusher) {
 }
 
 void Ball::draw(Vector2 offset) const {
-	f32 stretch = m_vel/m_terminal*STRETCH_AMOUNT;
+	f32 stretch = std::abs(m_vel)/m_terminal*STRETCH_AMOUNT;
+	stretch -= STRETCH_AMOUNT*2.0f*m_bounce_anim_strength;
 	f32 h_radius = RADIUS*(1.0f - stretch);
 	f32 v_radius = RADIUS*(1.0f + stretch);
 	DrawEllipseV(m_center + offset, h_radius, v_radius, m_color);

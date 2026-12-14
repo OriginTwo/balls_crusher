@@ -28,6 +28,8 @@ private:
 	f32 m_vel = 0.0f;
 	f32 m_terminal = 0.0f;
 	Color m_color = MAROON;
+
+	f32 m_bounce_anim_strength = 0.0f;
 };
 
 class Ball_Manager {
