@@ -46,6 +46,9 @@ void Scene_Game::draw() {
 	m_crusher.draw(m_shake_offset);
 	m_ball_man.draw(m_shake_offset);
 
+	m_crusher.draw_particle(m_shake_offset);
+	m_ball_man.draw_particle(m_shake_offset);
+
 	Draw::text_centered(
 		Font_ID::Averia_Sans_Libre_Bold,
 		TextFormat("%u", Global.score),
@@ -71,7 +74,7 @@ void Scene_Game::normal_tick(f32 dt) {
 	u32 prev_score = Global.score;
 
 	if (m_crusher.tick(dt, m_input)) {
-		m_shake_strength = 0.3f;
+		m_shake_strength = 0.4f;
 	}
 
 	if (m_ball_man.tick(dt)) {
@@ -150,7 +153,7 @@ void Scene_Game::paused_tick(f32 dt) {
 
 void Scene_Game::game_over_tick(f32 dt) {
 	m_crusher.tick(dt*2.0f, m_input);
-	m_ball_man.tick(dt*8.0f);
+	m_ball_man.tick(dt*5.0f);
 
 	if (m_ball_man.empty()) {
 		m_game_over_timer -= dt;

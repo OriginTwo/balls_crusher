@@ -1,7 +1,6 @@
 #include "../core/core.h"
 #include "../global.h"
 #include "crusher.h"
-#include "input.h"
 
 #include <raymath.h>
 
@@ -12,7 +11,24 @@ namespace {
 	constexpr f32 CLOSED_DURATION = 0.15f;
 }
 
+Crusher::Crusher() {
+	Particle::Emitter::Desc desc;
+	desc.gravity = 0.0f;
+	desc.min_life_time = 0.2f;
+	desc.max_life_time = 0.4f;
+	desc.min_speed = 500.0f;
+	desc.max_speed = 700.0f;
+	desc.min_size = 8.0f;
+	desc.max_size = 16.0f;
+	desc.base_color = {240, 153, 86, 255};
+	desc.hue_range = 16.0f;
+	desc.sat_range = 0.1f;
+	m_particle.set_desc(desc);
+}
+
 bool Crusher::tick(f32 dt, Buffered_Input &input) {
+	m_particle.tick(dt);
+
 	if (
 		m_state == Crusher::State::Idle ||
 		(m_state == Crusher::State::Openning && m_crush_ratio < 0.6f)
@@ -29,6 +45,13 @@ bool Crusher::tick(f32 dt, Buffered_Input &input) {
 		m_crush_ratio += dt*SPEED;
 		if (m_crush_ratio >= 1.0f) {
 			Audio::play_sound(Sound_ID::Crusher_Impact);
+
+			Rectangle left, right;
+			get_rects(left, right);
+			m_particle.emit({
+				left.x + left.width,
+				left.y + left.height/2.0f + (Random::rand_float()*2.0f - 1.0f)*left.height/6.0f
+			}, 12);
 
 			m_state = Crusher::State::Closed;
 			m_crush_ratio = 1.0f;

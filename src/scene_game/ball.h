@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../core/define.h"
+#include "particle.h"
 #include "crusher.h"
 
 #include <raylib.h>
@@ -26,17 +27,21 @@ private:
 	Vector2 m_center;
 	f32 m_vel = 0.0f;
 	f32 m_terminal = 0.0f;
+	Color m_color = MAROON;
 };
 
 class Ball_Manager {
 public:
-	Ball_Manager(const Crusher &crusher) : m_crusher(crusher) {}
+	Ball_Manager(const Crusher &crusher);
 
 	bool empty() const {return m_balls.empty();}
 	void game_over();
 
 	bool tick(f32 dt);  // return true if a ball has escaped
 	void draw(Vector2 offset) const;
+	void draw_particle(Vector2 offset) const {
+		m_particle.draw(offset);
+	}
 
 private:
 	std::vector<Ball> m_balls;
@@ -45,6 +50,8 @@ private:
 	bool m_spawning = true;
 
 	f32 m_elapsed_time = 0.0f;
+
+	Particle::Circle_Emitter m_particle;
 
 private:
 	void remove_ball(std::size_t index);

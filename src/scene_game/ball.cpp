@@ -7,8 +7,8 @@
 
 namespace {
 	constexpr f32 RADIUS = 30.0f;
-	constexpr f32 GRAVITY = 2.5f;
-	constexpr f32 BOUNCE = 3.0f;
+	constexpr f32 GRAVITY = 420.0f;
+	constexpr f32 BOUNCE = 500.0f;
 	constexpr f32 X_RANGE = 1.0f/4.5f;
 	constexpr f32 STRETCH_AMOUNT = 0.2f;
 }
@@ -16,13 +16,18 @@ namespace {
 Ball::Ball(f32 terminal) : m_terminal(terminal) {
 	m_center.x = (0.5f + Random::rand_float(-X_RANGE, X_RANGE))*Global.world_w;
 	m_center.y = -RADIUS*2.0f;
+
+	f32 hue = Random::rand_float()*360.0f;
+	f32 sat = Random::rand_float(0.2f, 0.8f);
+	f32 val = Random::rand_float(0.4f, 0.8f);
+	m_color = ColorFromHSV(hue, sat, val);
 }
 
 Ball::State Ball::tick(f32 dt, const Crusher &crusher) {
 	m_vel += GRAVITY*dt;
 	if (m_vel > m_terminal) m_vel = m_terminal;
 
-	m_center.y += m_vel;
+	m_center.y += m_vel*dt;
 
 	Rectangle crush_left, crush_right;
 	crusher.get_rects(crush_left, crush_right);
@@ -73,7 +78,7 @@ void Ball::draw(Vector2 offset) const {
 	f32 stretch = m_vel/m_terminal*STRETCH_AMOUNT;
 	f32 h_radius = RADIUS*(1.0f - stretch);
 	f32 v_radius = RADIUS*(1.0f + stretch);
-	DrawEllipseV(m_center + offset, h_radius, v_radius, RED);
+	DrawEllipseV(m_center + offset, h_radius, v_radius, m_color);
 }
 
 
@@ -83,22 +88,38 @@ void Ball::draw(Vector2 offset) const {
 namespace {
 	constexpr f32 MIN_SPAWN_RATE = 1.8f;
 	constexpr f32 MAX_SPAWN_RATE = 0.4f;
-	constexpr f32 MIN_TERMINAL = 2.8f;
-	constexpr f32 MAX_TERMINAL = 4.5f;
-	constexpr f32 TERMINAL_RANGE = 0.1f;
+	constexpr f32 MIN_TERMINAL = 450.0f;
+	constexpr f32 MAX_TERMINAL = 750.0f;
+	constexpr f32 TERMINAL_RANGE = 16.0f;
 	// 4 minutes
 	constexpr f32 TIME_UNTIL_MAX_DIFFICULTY = 240.0f;
+}
+
+Ball_Manager::Ball_Manager(const Crusher &crusher) : m_crusher(crusher) {
+	Particle::Emitter::Desc desc;
+	desc.gravity = 1200.0f;
+	desc.min_life_time = 1.0f;
+	desc.max_life_time = 1.6f;
+	desc.min_speed = 300.0f;
+	desc.max_speed = 500.0f;
+	desc.min_size = 8.0f;
+	desc.max_size = 16.0f;
+	desc.hue_range = 24.0f;
+	desc.sat_range = 0.1f;
+	m_particle.set_desc(desc);
 }
 
 void Ball_Manager::game_over() {
 	m_spawning = false;
 	for (Ball &ball : m_balls) {
-		ball.m_terminal *= 8.0f;
+		ball.m_terminal = MAX_TERMINAL;
 	}
 }
 
 bool Ball_Manager::tick(f32 dt) {
 	m_elapsed_time += dt;
+
+	m_particle.tick(dt);
 
 	f32 t = Clamp(m_elapsed_time/TIME_UNTIL_MAX_DIFFICULTY, 0.0f, 1.0f);
 	f32 curve = std::powf(1.0f - t, 3.0f);
@@ -122,11 +143,13 @@ bool Ball_Manager::tick(f32 dt) {
 		case Ball::State::Alive: break;
 
 		case Ball::State::Crushed: {
-			remove_ball(i);
-			i--;
-
 			i32 index = Random::rand_int(0, 4);
 			Audio::play_sound(Sound_ID(i32(Sound_ID::Ball_Crushed_1) + index));
+
+			m_particle.emit(m_balls[i].m_center, 24, m_balls[i].m_color);
+
+			remove_ball(i);
+			i--;
 
 			Global.score++;
 		} break;
