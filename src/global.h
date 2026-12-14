@@ -3,8 +3,6 @@
 #include "core/define.h"
 #include "core/scene.h"
 
-constexpr const char *SAVE_FILE_PATH = "data.dat";
-
 struct Save_Data {
 	i32 window_size_index = -1;
 	i32 master_volume = 100;
@@ -27,6 +25,7 @@ struct Global_State {
 
 	void load_save();
 	void write_save();
+	void delete_save();
 };
 
 extern Global_State Global;

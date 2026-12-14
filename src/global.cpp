@@ -1,8 +1,13 @@
 #include "global.h"
 
+#include <filesystem>
 #include <fstream>
 
 Global_State Global;
+
+namespace {
+	constexpr const char *SAVE_FILE_PATH = "data.dat";
+}
 
 void Global_State::load_save() {
 	std::ifstream file(SAVE_FILE_PATH, std::ios::binary);
@@ -30,4 +35,9 @@ void Global_State::write_save() {
 		file.write((char *)&Global.save.last_score, sizeof(Global.save.last_score));
 		file.close();
 	}
+}
+
+void Global_State::delete_save() {
+	Global.save = {};
+	std::filesystem::remove(SAVE_FILE_PATH);
 }

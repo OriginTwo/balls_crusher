@@ -5,8 +5,6 @@
 
 #include <raylib.h>
 
-#include <filesystem>
-
 namespace {
 	constexpr f32 DELETE_SAVE_DECAY = 5.0f;
 	constexpr f32 DELETE_SAVE_DURATION = 2.0f;
@@ -237,8 +235,7 @@ void Scene_Menu::state_options_tick(f32 dt) {
 			m_delete_save_timer = DELETE_SAVE_DURATION;
 			m_delete_save_cooldown = DELETE_SAVE_COOLDOWN;
 
-			Global.save = {};
-			std::filesystem::remove(SAVE_FILE_PATH);
+			Global.delete_save();
 			Audio::play_sound(Sound_ID::Save_Deleted);
 		}
 	} break;
