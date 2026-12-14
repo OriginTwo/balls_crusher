@@ -83,7 +83,7 @@ void Asset::load() {
 	// music
 	load_asset(music, Music, Moonlight);
 
-	set_music_volume(Moonlight, 0.15f);
+	set_music_volume(Moonlight, 0.25f);
 }
 
 void Asset::unload() {
