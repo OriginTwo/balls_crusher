@@ -12,11 +12,22 @@ namespace {
 	constexpr f32 CLOSED_DURATION = 0.15f;
 
 	constexpr i32 NUM_SPLATS = 8;
+
+	RenderTexture load_render_texture() {
+		Texture splats = Asset::get_texture(Texture_ID::Splats);
+		RenderTexture res = LoadRenderTexture(splats.width/NUM_SPLATS, splats.height);
+
+		BeginTextureMode(res);
+		ClearBackground(BLANK);
+		EndTextureMode();
+
+		return res;
+	}
 }
 
 Crusher::Crusher() {
-	m_left_tex = LoadRenderTexture(90, 110);
-	m_right_tex = LoadRenderTexture(90, 110);
+	m_left_tex = load_render_texture();
+	m_right_tex = load_render_texture();
 
 	Particle::Emitter::Desc desc;
 	desc.gravity = 0.0f;
