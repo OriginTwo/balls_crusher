@@ -1,8 +1,8 @@
-# Ball Crusher
+# Balls Crusher
 
 ### Gameplay
 
-https://github.com/user-attachments/assets/ef40f8e2-23c9-44a7-92de-24b6de2ca83f
+https://github.com/user-attachments/assets/eed8eefc-279f-40e2-836d-bb991acd0d86
 
 ### Controls
 
