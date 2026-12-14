@@ -1,11 +1,11 @@
 #pragma once
 
-#include <raylib.h>
-
 #include "../core/core.h"
 #include "input.h"
 #include "crusher.h"
 #include "ball.h"
+
+#include <raylib.h>
 
 class Scene_Game : public Scene {
 public:

@@ -1,10 +1,9 @@
-#include <raylib.h>
-#include <raymath.h>
-
 #include "../core/core.h"
 #include "../global.h"
 #include "crusher.h"
 #include "ball.h"
+
+#include <raymath.h>
 
 namespace {
 	constexpr f32 RADIUS = 30.0f;

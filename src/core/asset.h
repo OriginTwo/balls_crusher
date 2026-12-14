@@ -1,11 +1,11 @@
 #pragma once
 
-#include <array>
-#include <tuple>
+#include "generated_asset_ids.h"
 
 #include <raylib.h>
 
-#include "generated_asset_ids.h"
+#include <array>
+#include <tuple>
 
 class Asset {
 public:

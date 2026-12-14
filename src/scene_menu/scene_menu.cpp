@@ -1,12 +1,11 @@
-#include <filesystem>
-
-#include <raylib.h>
-
 #include "../core/core.h"
 #include "../global.h"
 #include "scene_menu.h"
-
 #include "../scene_game/scene_game.h"
+
+#include <raylib.h>
+
+#include <filesystem>
 
 namespace {
 	constexpr f32 DELETE_SAVE_DECAY = 5.0f;

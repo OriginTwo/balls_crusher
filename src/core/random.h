@@ -1,8 +1,8 @@
 #pragma once
 
-#include <random>
-
 #include "define.h"
+
+#include <random>
 
 class Random {
 public:

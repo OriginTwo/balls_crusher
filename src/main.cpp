@@ -1,11 +1,11 @@
-#include <iostream>
-
-#include <raylib.h>
-
 #include "core/core.h"
 #include "scene_menu/scene_menu.h"
 #include "scene_game/scene_game.h"
 #include "global.h"
+
+#include <raylib.h>
+
+#include <iostream>
 
 int main() {
 	Global.load_save();

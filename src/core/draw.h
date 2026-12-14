@@ -1,11 +1,9 @@
 #pragma once
 
-#include <string>
-
-#include <raylib.h>
-
 #include "define.h"
 #include "asset.h"
+
+#include <raylib.h>
 
 namespace Draw {
 	void text_left(Font_ID id, const char *text, Vector2 pos, f32 size, Color color);

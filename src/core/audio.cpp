@@ -1,7 +1,3 @@
-#include <vector>
-
-#include <raylib.h>
-
 #include "audio.h"
 #include "asset.h"
 

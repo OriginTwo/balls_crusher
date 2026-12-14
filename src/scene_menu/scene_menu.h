@@ -1,7 +1,5 @@
 #pragma once
 
-#include <raylib.h>
-
 #include "../core/core.h"
 
 class Scene_Menu : public Scene {

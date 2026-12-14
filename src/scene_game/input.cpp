@@ -1,9 +1,7 @@
-#include <array>
-
-#include <raylib.h>
-
 #include "../core/define.h"
 #include "input.h"
+
+#include <raylib.h>
 
 namespace {
 	constexpr f64 BUFFERED_DURATION = 0.15;

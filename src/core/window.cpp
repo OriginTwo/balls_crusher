@@ -1,7 +1,6 @@
-#include <raylib.h>
-#include <raymath.h>
-
 #include "window.h"
+
+#include <raymath.h>
 
 namespace {
 	Camera2D camera{{}, {}, 0.0f, 1.0f};

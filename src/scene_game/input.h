@@ -1,8 +1,8 @@
 #pragma once
 
-#include <array>
-
 #include "../core/define.h"
+
+#include <array>
 
 class Buffered_Input {
 public:

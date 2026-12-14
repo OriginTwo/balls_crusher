@@ -2,8 +2,9 @@
 #include "../global.h"
 #include "scene_game.h"
 #include "input.h"
-
 #include "../scene_menu/scene_menu.h"
+
+#include <raymath.h>
 
 namespace {
 	constexpr f32 MAX_SHAKE_OFFSET = 15.0f;

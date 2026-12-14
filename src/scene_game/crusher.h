@@ -1,9 +1,9 @@
 #pragma once
 
-#include <raymath.h>
-
 #include "../core/define.h"
 #include "input.h"
+
+#include <raylib.h>
 
 class Crusher {
 public:

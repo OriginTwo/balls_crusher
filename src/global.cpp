@@ -1,6 +1,6 @@
-#include <fstream>
-
 #include "global.h"
+
+#include <fstream>
 
 Global_State Global;
 

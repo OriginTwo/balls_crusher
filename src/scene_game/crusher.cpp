@@ -1,10 +1,9 @@
-#include <raylib.h>
-#include <raymath.h>
-
 #include "../core/core.h"
 #include "../global.h"
 #include "crusher.h"
 #include "input.h"
+
+#include <raymath.h>
 
 namespace {
 	constexpr f32 WIDTH = 90.0f;

@@ -1,5 +1,3 @@
-#include <raylib.h>
-
 #include "define.h"
 #include "asset.h"
 
