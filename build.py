@@ -3,17 +3,15 @@ import sys
 import pathlib
 import subprocess
 
-BIN_DIR = "build"
-OBJ_DIR = "build/obj"
 SRC_DIRS = ["src", "src/core", "src/scene_menu", "src/scene_game"]
-EXE = str(pathlib.Path(BIN_DIR).joinpath("game.exe"))
+EXE = "Ball Crusher.exe"
 SRC = []
 OBJ = []
 
-if not os.path.exists(BIN_DIR) or not os.path.isdir(BIN_DIR):
-	os.mkdir(BIN_DIR)
-if not os.path.exists(OBJ_DIR) or not os.path.isdir(OBJ_DIR):
-	os.mkdir(OBJ_DIR)
+if not os.path.exists("build") or not os.path.isdir("build"):
+	os.mkdir("build")
+if not os.path.exists("build/obj") or not os.path.isdir("build/obj"):
+	os.mkdir("build/obj")
 
 for src_dir in SRC_DIRS:
 	for file in os.listdir(src_dir):
@@ -22,7 +20,7 @@ for src_dir in SRC_DIRS:
 			continue
 
 		SRC.append(str(src_path))
-		OBJ.append(str(pathlib.Path(OBJ_DIR).joinpath(file).with_suffix(".o")))
+		OBJ.append(str(pathlib.Path("build/obj").joinpath(file).with_suffix(".o")))
 
 def asset():
 	if os.path.getmtime("tool/res2code.cpp") < os.path.getmtime("tool/res2code.exe"):
@@ -52,8 +50,13 @@ def build():
 		CFLAGS.append("-g")
 	elif CONFIG == "release":
 		CFLAGS.append("-O3")
+		LFLAGS.append("-mwindows")
 
 	print(f"-- Configuration: {CONFIG}")
+
+	print("-- RC")
+	subprocess.call(["windres", "asset/resource.rc", "build/obj/resource.o"])
+	OBJ.append("build/obj/resource.o")
 
 	print("-- Res2code")
 	asset()
@@ -73,11 +76,12 @@ def build():
 	subprocess.call([
 		"g++",
 		*OBJ,
-		"-o", EXE,
+		"-o", "build/" + EXE,
 		*LFLAGS,
 	])
 
 def run():
+	os.chdir("build")
 	subprocess.call([EXE])
 
 def build_run():
@@ -85,13 +89,13 @@ def build_run():
 	run()
 
 def clean():
-	for file in os.listdir(BIN_DIR):
-		path = pathlib.Path(BIN_DIR).joinpath(file)
+	for file in os.listdir("build"):
+		path = pathlib.Path("build").joinpath(file)
 		if path.suffix in [".o", ".exe", ".pdb"]:
 			os.remove(str(path))
 
-	for file in os.listdir(OBJ_DIR):
-		os.remove(str(pathlib.Path(OBJ_DIR).joinpath(file)))
+	for file in os.listdir("build/obj"):
+		os.remove(str(pathlib.Path("build/obj").joinpath(file)))
 
 ACTIONS = {
 	"build": build,
@@ -103,6 +107,9 @@ ACTIONS = {
 
 ACTION = "build"
 if len(sys.argv) > 1:
-	ACTION = sys.argv[1].lower()
+	if len(sys.argv) == 2 and sys.argv[1][0] == '-':
+		ACTION = "build"
+	else:
+		ACTION = sys.argv[1].lower()
 
 ACTIONS[ACTION]()
