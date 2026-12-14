@@ -62,10 +62,11 @@ int main() {
 	id_file = std::ofstream("src/core/generated_asset_ids.h");
 	data_file = std::ofstream("src/core/generated_asset_data.h");
 
+	generate("Image", "build/res/image", ".png");
 	generate("Texture", "build/res/texture", ".png");
+	generate("Font", "build/res/font", ".ttf");
 	generate("Sound", "build/res/sound", ".ogg");
 	generate("Music", "build/res/music", ".ogg");
-	generate("Font", "build/res/font", ".ttf");
 
 	id_file.close();
 	data_file.close();

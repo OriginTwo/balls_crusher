@@ -4,11 +4,22 @@
 namespace {
 	#include "generated_asset_data.h"
 
+	Image load_image_impl(const char *data, int size) {
+		return LoadImageFromMemory(".png", (const u8 *)data, size);
+	}
+
 	Texture load_texture_impl(const char *data, int size) {
 		Image img = LoadImageFromMemory(".png", (const u8 *)data, size);
 		Texture tex = LoadTextureFromImage(img);
 		UnloadImage(img);
 		return tex;
+	}
+
+	Font load_font_impl(const char *data, int size) {
+		Font font = LoadFontFromMemory(".ttf", (const u8 *)data, size, 144, nullptr, 0);
+		GenTextureMipmaps(&font.texture);
+		SetTextureFilter(font.texture, TEXTURE_FILTER_TRILINEAR);
+		return font;
 	}
 
 	std::pair<Sound, f32> load_sound_impl(const char *data, int size) {
@@ -18,13 +29,6 @@ namespace {
 
 	std::pair<Music, f32> load_music_impl(const char *data, int size) {
 		return {LoadMusicStreamFromMemory(".ogg", (const u8 *)data, size), 1.0f};
-	}
-
-	Font load_font_impl(const char *data, int size) {
-		Font font = LoadFontFromMemory(".ttf", (const u8 *)data, size, 144, nullptr, 0);
-		GenTextureMipmaps(&font.texture);
-		SetTextureFilter(font.texture, TEXTURE_FILTER_TRILINEAR);
-		return font;
 	}
 
 	#define load_asset(name, type, id_name) do {\
@@ -44,8 +48,16 @@ namespace {
 }
 
 void Asset::load() {
+	// image
+	load_asset(image, Image, Icon);
+
 	// texture
 	load_asset(texture, Texture, Splats);
+
+	// font
+	load_asset(font, Font, Averia_Sans_Libre_Regular);
+	load_asset(font, Font, Averia_Sans_Libre_Italic);
+	load_asset(font, Font, Averia_Sans_Libre_Bold);
 
 	// sound
 	load_asset(sound, Sound, Ui_Selected);
@@ -72,16 +84,19 @@ void Asset::load() {
 	load_asset(music, Music, Moonlight);
 
 	set_music_volume(Moonlight, 0.15f);
-
-	// font
-	load_asset(font, Font, Averia_Sans_Libre_Regular);
-	load_asset(font, Font, Averia_Sans_Libre_Italic);
-	load_asset(font, Font, Averia_Sans_Libre_Bold);
 }
 
 void Asset::unload() {
+	for (Image &img : s_images) {
+		UnloadImage(img);
+	}
+
 	for (Texture &tex : s_textures) {
 		UnloadTexture(tex);
+	}
+
+	for (Font &font : s_fonts) {
+		UnloadFont(font);
 	}
 
 	for (auto &[sound, volume] : s_sounds) {
@@ -91,14 +106,18 @@ void Asset::unload() {
 	for (auto &[music, volume] : s_musics) {
 		UnloadMusicStream(music);
 	}
+}
 
-	for (Font &font : s_fonts) {
-		UnloadFont(font);
-	}
+Image Asset::get_image(Image_ID id) {
+	return s_images[std::size_t(id)];
 }
 
 Texture Asset::get_texture(Texture_ID id) {
 	return s_textures[std::size_t(id)];
+}
+
+Font Asset::get_font(Font_ID id) {
+	return s_fonts[std::size_t(id)];
 }
 
 std::pair<Sound, f32> Asset::get_sound(Sound_ID id) {
@@ -107,8 +126,4 @@ std::pair<Sound, f32> Asset::get_sound(Sound_ID id) {
 
 std::pair<Music, f32> Asset::get_music(Music_ID id) {
 	return s_musics[std::size_t(id)];
-}
-
-Font Asset::get_font(Font_ID id) {
-	return s_fonts[std::size_t(id)];
 }

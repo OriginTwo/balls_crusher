@@ -33,6 +33,8 @@ int main() {
 		Global.save.music_volume
 	);
 
+	SetWindowIcon(Asset::get_image(Image_ID::Icon));
+
 	Global.world_w = f32(Window::WIDTHS[Window::DEFAULT_INDEX]);
 	Global.world_h = f32(Window::HEIGHTS[Window::DEFAULT_INDEX]);
 
