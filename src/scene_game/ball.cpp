@@ -95,7 +95,7 @@ namespace {
 	constexpr f32 TIME_UNTIL_MAX_DIFFICULTY = 240.0f;
 }
 
-Ball_Manager::Ball_Manager(const Crusher &crusher) : m_crusher(crusher) {
+Ball_Manager::Ball_Manager(Crusher *crusher) : m_crusher(crusher) {
 	Particle::Emitter::Desc desc;
 	desc.gravity = 1200.0f;
 	desc.min_life_time = 1.0f;
@@ -139,7 +139,7 @@ bool Ball_Manager::tick(f32 dt) {
 	bool any_escaped = false;
 
 	for (size_t i = 0; i < m_balls.size(); i++) {
-		Ball::State state = m_balls[i].tick(dt, m_crusher);
+		Ball::State state = m_balls[i].tick(dt, *m_crusher);
 		switch (state) {
 		case Ball::State::Alive: break;
 
@@ -148,6 +148,7 @@ bool Ball_Manager::tick(f32 dt) {
 			Audio::play_sound(Sound_ID(i32(Sound_ID::Ball_Crushed_1) + index));
 
 			m_particle.emit(m_balls[i].m_center, 24, m_balls[i].m_color);
+			m_crusher->draw_splat(m_balls[i].m_color);
 
 			remove_ball(i);
 			i--;

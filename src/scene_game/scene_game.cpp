@@ -27,7 +27,7 @@ namespace {
 	constexpr f32 PAUSED_FONT_SIZE = 48.0f;
 }
 
-Scene_Game::Scene_Game() : m_ball_man(m_crusher) {
+Scene_Game::Scene_Game() : m_ball_man(&m_crusher) {
 	Global.score = 0;
 }
 

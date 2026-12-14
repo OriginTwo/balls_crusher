@@ -48,7 +48,7 @@ int main() {
 		Audio::tick();
 
 		BeginDrawing();
-		ClearBackground(BLACK);
+		ClearBackground({28, 28, 28, 255});
 
 		BeginMode2D(Window::get_camera());
 		Global.scene->draw();

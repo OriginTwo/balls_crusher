@@ -4,9 +4,20 @@
 namespace {
 	#include "generated_asset_data.h"
 
+	Texture load_texture_impl(const char *data, int size) {
+		Image img = LoadImageFromMemory(".png", (const u8 *)data, size);
+		Texture tex = LoadTextureFromImage(img);
+		UnloadImage(img);
+		return tex;
+	}
+
 	std::pair<Sound, f32> load_sound_impl(const char *data, int size) {
 		Wave wave = LoadWaveFromMemory(".ogg", (const u8 *)data, size);
 		return {LoadSoundFromWave(wave), 1.0f};
+	}
+
+	std::pair<Music, f32> load_music_impl(const char *data, int size) {
+		return {LoadMusicStreamFromMemory(".ogg", (const u8 *)data, size), 1.0f};
 	}
 
 	Font load_font_impl(const char *data, int size) {
@@ -14,10 +25,6 @@ namespace {
 		GenTextureMipmaps(&font.texture);
 		SetTextureFilter(font.texture, TEXTURE_FILTER_TRILINEAR);
 		return font;
-	}
-
-	std::pair<Music, f32> load_music_impl(const char *data, int size) {
-		return {LoadMusicStreamFromMemory(".ogg", (const u8 *)data, size), 1.0f};
 	}
 
 	#define load_asset(name, type, id_name) do {\
@@ -38,6 +45,7 @@ namespace {
 
 void Asset::load() {
 	// texture
+	load_asset(texture, Texture, Splats);
 
 	// sound
 	load_asset(sound, Sound, Ui_Selected);

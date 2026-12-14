@@ -5,13 +5,19 @@
 #include <raymath.h>
 
 namespace {
-	constexpr f32 WIDTH = 90.0f;
+	constexpr f32 XPAD = 50.0f;
+	constexpr f32 WIDTH = 85.0f;
 	constexpr f32 HEIGHT = 110.0f;
 	constexpr f32 SPEED = 7.5f;  // takes '1/SPEED' second to close/open
 	constexpr f32 CLOSED_DURATION = 0.15f;
+
+	constexpr i32 NUM_SPLATS = 8;
 }
 
 Crusher::Crusher() {
+	m_left_tex = LoadRenderTexture(90, 110);
+	m_right_tex = LoadRenderTexture(90, 110);
+
 	Particle::Emitter::Desc desc;
 	desc.gravity = 0.0f;
 	desc.min_life_time = 0.2f;
@@ -24,6 +30,11 @@ Crusher::Crusher() {
 	desc.hue_range = 16.0f;
 	desc.sat_range = 0.1f;
 	m_particle.set_desc(desc);
+}
+
+Crusher::~Crusher() {
+	UnloadRenderTexture(m_left_tex);
+	UnloadRenderTexture(m_right_tex);
 }
 
 bool Crusher::tick(f32 dt, Buffered_Input &input) {
@@ -83,12 +94,26 @@ bool Crusher::tick(f32 dt, Buffered_Input &input) {
 void Crusher::draw(Vector2 offset) const {
 	Rectangle left, right;
 	get_rects(left, right);
-	left.x += offset.x;
+	left.x += offset.x - XPAD;
 	left.y += offset.y;
+	left.width += XPAD;
 	right.x += offset.x;
 	right.y += offset.y;
+	right.width += XPAD;
+
 	DrawRectangleRec(left, {200, 200, 200, 255});
+	DrawTextureV(
+		m_left_tex.texture,
+		{left.x + left.width - f32(m_left_tex.texture.width), left.y},
+		WHITE
+	);
+
 	DrawRectangleRec(right, {200, 200, 200, 255});
+	DrawTextureV(
+		m_right_tex.texture,
+		{right.x, right.y},
+		WHITE
+	);
 }
 
 void Crusher::get_rects(Rectangle &left, Rectangle &right) const {
@@ -97,4 +122,30 @@ void Crusher::get_rects(Rectangle &left, Rectangle &right) const {
 
 	left = {0.0f, y, width, HEIGHT};
 	right = {Global.world_w - width, y, width, HEIGHT};
+}
+
+void Crusher::draw_splat(Color color) {
+	Texture splats = Asset::get_texture(Texture_ID::Splats);
+	f32 splat_w = f32(splats.width/NUM_SPLATS);
+	f32 splat_h = f32(splats.height);
+
+	i32 index = Random::rand_int()%NUM_SPLATS;
+	BeginTextureMode(m_left_tex);
+	DrawTexturePro(
+		splats,
+		{splat_w*f32(index), 0.0f, splat_w, splat_h},
+		{0.0f, 0.0f, splat_w, splat_h},
+		{}, 0.0f, ColorAlpha(color, 0.8f)
+	);
+	EndTextureMode();
+
+	index = Random::rand_int()%NUM_SPLATS;
+	BeginTextureMode(m_right_tex);
+	DrawTexturePro(
+		splats,
+		{splat_w*f32(index + 1), 0.0f, -splat_w, splat_h},
+		{0.0f, 0.0f, splat_w, splat_h},
+		{}, 0.0f, ColorAlpha(color, 0.8f)
+	);
+	EndTextureMode();
 }

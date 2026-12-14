@@ -32,7 +32,7 @@ private:
 
 class Ball_Manager {
 public:
-	Ball_Manager(const Crusher &crusher);
+	Ball_Manager(Crusher *crusher);
 
 	bool empty() const {return m_balls.empty();}
 	void game_over();
@@ -45,7 +45,7 @@ public:
 
 private:
 	std::vector<Ball> m_balls;
-	const Crusher &m_crusher;
+	Crusher *m_crusher;
 	f32 m_spawn_timer = 0.0f;
 	bool m_spawning = true;
 
