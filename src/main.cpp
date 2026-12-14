@@ -19,7 +19,7 @@ int main() {
 	InitWindow(
 		Window::WIDTHS[Window::curr_index],
 		Window::HEIGHTS[Window::curr_index],
-		"Ball Crusher"
+		"Balls Crusher"
 	);
 	InitAudioDevice();
 

@@ -95,10 +95,10 @@ void Scene_Menu::state_menu_draw() {
 
 	Draw::text_centered(
 		Font_ID::Averia_Sans_Libre_Bold,
-		"BALL", {x, y}, 150.0f, COL_YELLOW
+		"BALLS", {x, y}, 120.0f, COL_YELLOW
 	);
 
-	y += 90.0f;
+	y += 75.0f;
 
 	Draw::text_centered(
 		Font_ID::Averia_Sans_Libre_Bold,

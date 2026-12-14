@@ -4,7 +4,7 @@ import pathlib
 import subprocess
 
 SRC_DIRS = ["src", "src/core", "src/scene_menu", "src/scene_game"]
-EXE = "Ball Crusher.exe"
+EXE = "Balls Crusher.exe"
 SRC = []
 OBJ = []
 
