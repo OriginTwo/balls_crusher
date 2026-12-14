@@ -7,8 +7,6 @@
 
 namespace {
 	constexpr f32 RADIUS = 30.0f;
-	constexpr f32 GRAVITY = 420.0f;
-	constexpr f32 BOUNCE = 500.0f;
 	constexpr f32 X_RANGE = 1.0f/4.5f;
 	constexpr f32 STRETCH_AMOUNT = 0.2f;
 	constexpr f32 BOUNCE_ANIM_DECAY = 4.0f;
@@ -24,8 +22,8 @@ Ball::Ball(f32 terminal) : m_terminal(terminal) {
 	m_color = ColorFromHSV(hue, sat, val);
 }
 
-Ball::State Ball::tick(f32 dt, const Crusher &crusher) {
-	m_vel += GRAVITY*dt;
+Ball::State Ball::tick(f32 dt, f32 gravity, f32 bounce, const Crusher &crusher) {
+	m_vel += gravity*dt;
 	if (m_vel > m_terminal) m_vel = m_terminal;
 
 	m_center.y += m_vel*dt;
@@ -74,7 +72,7 @@ Ball::State Ball::tick(f32 dt, const Crusher &crusher) {
 			} else {
 				// bounce
 				f32 dir = (m_center.y - crush_left.y) < 0.0f ? -1.0f : 1.0f;
-				m_vel = BOUNCE*dir;
+				m_vel = bounce*dir;
 				m_bounce_anim_strength = 1.0f;
 			}
 		}
@@ -97,12 +95,15 @@ void Ball::draw(Vector2 offset) const {
 ///////////////////////////////////////////////////////////
 namespace {
 	constexpr f32 MIN_SPAWN_RATE = 1.8f;
-	constexpr f32 MAX_SPAWN_RATE = 0.4f;
+	constexpr f32 MAX_SPAWN_RATE = 0.55f;
+	constexpr f32 MIN_GRAVITY = 420.0f;
+	constexpr f32 MAX_GRAVITY = 840.0f;
 	constexpr f32 MIN_TERMINAL = 450.0f;
-	constexpr f32 MAX_TERMINAL = 750.0f;
+	constexpr f32 MAX_TERMINAL = 950.0f;
+	constexpr f32 MIN_BOUNCE = 500.0f;
+	constexpr f32 MAX_BOUNCE = 800.0f;
 	constexpr f32 TERMINAL_RANGE = 16.0f;
-	// 4 minutes
-	constexpr f32 TIME_UNTIL_MAX_DIFFICULTY = 240.0f;
+	constexpr f32 TIME_UNTIL_MAX_DIFFICULTY = 300.0f;
 }
 
 Ball_Manager::Ball_Manager(Crusher *crusher) : m_crusher(crusher) {
@@ -132,15 +133,16 @@ bool Ball_Manager::tick(f32 dt) {
 	m_particle.tick(dt);
 
 	f32 t = Clamp(m_elapsed_time/TIME_UNTIL_MAX_DIFFICULTY, 0.0f, 1.0f);
-	f32 curve = std::powf(1.0f - t, 3.0f);
+	f32 curve_dec = (1.0f - t)*(1.0f - t);
+	f32 curve_inc = t*t;
 
 	m_spawn_timer -= dt;
 	if (m_spawning && m_spawn_timer <= 0.0f) {
-		f32 terminal = MIN_TERMINAL + (MAX_TERMINAL - MIN_TERMINAL)*curve;
+		f32 terminal = MIN_TERMINAL + (MAX_TERMINAL - MIN_TERMINAL)*curve_inc;
 		terminal += Random::rand_float(-TERMINAL_RANGE, TERMINAL_RANGE);
 		m_balls.push_back(Ball(terminal));
 
-		f32 spawn_rate = MAX_SPAWN_RATE + (MIN_SPAWN_RATE - MAX_SPAWN_RATE)*curve;
+		f32 spawn_rate = MAX_SPAWN_RATE + (MIN_SPAWN_RATE - MAX_SPAWN_RATE)*curve_dec;
 		spawn_rate = Random::rand_float(spawn_rate*0.8f, spawn_rate*1.2f);
 		m_spawn_timer = spawn_rate;
 	}
@@ -148,8 +150,11 @@ bool Ball_Manager::tick(f32 dt) {
 
 	bool any_escaped = false;
 
+	f32 gravity = MIN_GRAVITY + (MAX_GRAVITY - MIN_GRAVITY)*curve_inc;
+	f32 bounce = MIN_BOUNCE + (MAX_BOUNCE - MIN_BOUNCE)*curve_inc;
+
 	for (size_t i = 0; i < m_balls.size(); i++) {
-		Ball::State state = m_balls[i].tick(dt, *m_crusher);
+		Ball::State state = m_balls[i].tick(dt, gravity, bounce, *m_crusher);
 		switch (state) {
 		case Ball::State::Alive: break;
 

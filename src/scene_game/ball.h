@@ -18,7 +18,7 @@ public:
 	};
 
 	Ball(f32 terminal);
-	State tick(f32 dt, const Crusher &crusher);
+	State tick(f32 dt, f32 gravity, f32 bounce, const Crusher &crusher);
 	void draw(Vector2 offset) const;
 
 private:
