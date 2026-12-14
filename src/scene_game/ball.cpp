@@ -126,11 +126,12 @@ bool Ball_Manager::tick(f32 dt) {
 
 	m_spawn_timer -= dt;
 	if (m_spawning && m_spawn_timer <= 0.0f) {
-		f32 spawn_rate = MAX_SPAWN_RATE + (MIN_SPAWN_RATE - MAX_SPAWN_RATE)*curve;
 		f32 terminal = MIN_TERMINAL + (MAX_TERMINAL - MIN_TERMINAL)*curve;
 		terminal += Random::rand_float(-TERMINAL_RANGE, TERMINAL_RANGE);
 		m_balls.push_back(Ball(terminal));
 
+		f32 spawn_rate = MAX_SPAWN_RATE + (MIN_SPAWN_RATE - MAX_SPAWN_RATE)*curve;
+		spawn_rate = Random::rand_float(spawn_rate*0.8f, spawn_rate*1.2f);
 		m_spawn_timer = spawn_rate;
 	}
 
